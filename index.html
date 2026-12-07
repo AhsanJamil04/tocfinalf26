@@ -85,6 +85,18 @@ details.bq{border-top:1px solid var(--rule);padding:10px 0}details.bq summary{cu
 .dim{color:var(--mute);font-size:14px}
 sup,sub{font-size:.7em;line-height:0}
 .hide{display:none!important}
+.disp{display:flex;gap:6px;order:3;width:100%;justify-content:flex-end}
+.disp button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:6px 12px;min-height:36px;font-size:14px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.cheat h3{font:600 19px/1.25 'STIX Two Text',serif;margin:22px 0 8px;color:var(--blue)}
+:root[data-theme=dark] .cheat h3{color:#9db4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cheat h3{color:#9db4ff}}
+.cheat ul{padding-left:20px;margin:0}.cheat li{margin:5px 0}
+table.cs td:first-child{font-weight:600;white-space:nowrap}table.cs td,table.cs th{text-align:left}
+.setup{background:var(--blue2);border-radius:10px;padding:12px 14px;font:16px/1.6 'STIX Two Text',serif;margin-bottom:16px}
+.step{border-top:1px solid var(--rule);padding:14px 0}.step .stem{font-size:18px;margin-bottom:10px}
+textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,monospace;padding:10px;border-radius:10px;border:1px solid var(--rule);background:var(--paper);color:var(--ink)}
+.study li{margin:4px 0}
 @media(max-width:600px){.stem{font-size:18px}.ot{font-size:16px}td,th{padding:8px 3px}.hideS{display:none}.acts .btn{padding:6px 9px}}
 @media(prefers-reduced-motion:no-preference){.prog i,.bar i{transition:width .35s ease}}
 </style>
@@ -93,11 +105,13 @@ sup,sub{font-size:.7em;line-height:0}
 <header class="cover"><div class="in">
 <div><h1>CIS 3150 Test Bank</h1>
 <p id="sub">Multiple-choice practice built from past finals, the F25 practice exam and the F26 course notes. Every option comes with an explanation.</p></div>
+<div class="disp"><button id="thm" aria-label="Change theme">Theme: Auto</button><button id="zm0" aria-label="Smaller text">A−</button><button id="zm1" aria-label="Larger text">A+</button></div>
 <div class="ring"><div><b id="mPct">0%</b>mastered</div><div class="dim" style="color:#fff;opacity:.8" id="mCnt"></div></div>
 </div></header>
 <main id="app"></main>
 <script src="bank-core.js"></script>
 <script src="bank1.js"></script><script src="bank2.js"></script><script src="bank3.js"></script><script src="bank4.js"></script><script src="bank5.js"></script>
+<script src="extras.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

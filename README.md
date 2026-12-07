@@ -11,3 +11,12 @@ A multiple-choice practice site for CIS 3150 (Theory of Computation, Guelph). It
 NP proof-construction details (specific reduction gadgets) are hidden by default. Turn them on with the checkbox on the home page.
 
 Open `index.html` in a browser (no build step). Progress is saved in your browser's localStorage.
+
+## Study tools
+
+- **Exam-day mode**: 60 questions in 2 hours with no feedback until the end, then a predicted grade overall and per topic.
+- **Weak-spot drill**: your 20 most-missed questions, worst first.
+- **Cheat sheet**: definitions, closure table, counts, pumping lemmas, FIRST/FOLLOW rules and NP definitions on one page.
+- **Worked examples**: subset construction, DFA minimization, FIRST/FOLLOW/LL(1) table and a predictive parse trace, answered one step at a time.
+- **Sync progress**: copy a code on one device and import it on another; records are merged.
+- Theme (auto/light/dark) and text-size buttons in the header.

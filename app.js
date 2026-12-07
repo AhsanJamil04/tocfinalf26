@@ -8,7 +8,7 @@ const EXAM_ORDER=['F26 course notes','F25 Practice','F22 Final','F22 Midterm','F
 const app=document.getElementById('app');
 const BY=Object.fromEntries(BANK.map(q=>[q.id,q]));
 const KEY='cis3150.v1';
-let S={stats:{},mocks:{},opt:{deep:false,shuffle:false}};
+let S={stats:{},mocks:{},opt:{deep:false,shuffle:false,theme:'',zoom:1}};
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j)S={...S,...j,opt:{...S.opt,...(j.opt||{})}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const st=id=>S.stats[id]||{n:0,r:0,s:0,w:0};
@@ -23,6 +23,13 @@ function header(){const p=pool();const m=p.filter(q=>mastered(q.id)).length;
   document.getElementById('mPct').textContent=pct(m,p.length)+'%';
   document.getElementById('mCnt').textContent=m+' of '+p.length+' questions';}
 
+/* ---------- display ---------- */
+function applyDisplay(){const r=document.documentElement;S.opt.theme?r.setAttribute('data-theme',S.opt.theme):r.removeAttribute('data-theme');
+  document.querySelector('main').style.zoom=S.opt.zoom;document.getElementById('thm').textContent='Theme: '+({'':'Auto',light:'Light',dark:'Dark'}[S.opt.theme]);}
+document.getElementById('thm').onclick=()=>{S.opt.theme={'':'light',light:'dark',dark:''}[S.opt.theme];save();applyDisplay()};
+document.getElementById('zm0').onclick=()=>{S.opt.zoom=Math.max(.85,+(S.opt.zoom-.1).toFixed(2));save();applyDisplay()};
+document.getElementById('zm1').onclick=()=>{S.opt.zoom=Math.min(1.5,+(S.opt.zoom+.1).toFixed(2));save();applyDisplay()};
+
 /* ---------- order of options (keep TRUE/FALSE and none/all-of-the-above in place) ---------- */
 function optOrder(q){const idx=q.o.map((_,i)=>i);
   if(!S.opt.shuffle||q.o.length<3)return idx;
@@ -33,7 +40,7 @@ function optOrder(q){const idx=q.o.map((_,i)=>i);
 let SES=null,TICK=null;
 function start(mode,ids,title,opts={}){
   clearInterval(TICK);
-  SES={mode,title,ids:[...ids],i:0,ans:{},flag:{},ord:{},done:{},mastery:mode==='master',mockKey:opts.mockKey,
+  SES={mode,title,ids:[...ids],i:0,ans:{},flag:{},ord:{},done:{},mastery:mode==='master',mockKey:opts.mockKey,examDay:opts.examDay,
     secs:opts.secs||0,t0:Date.now(),goal:ids.length};
   for(const id of SES.ids)SES.ord[id]=optOrder(BY[id]);
   if(!SES.ids.length){alert0('Nothing to practise here: every question is already mastered. Reset progress below if you want to go again.');return}
@@ -104,8 +111,13 @@ function results(){
   const byT={};for(const id of ids){const t=BY[id].t;byT[t]=byT[t]||[0,0];byT[t][1]++;if(SES.ans[id]===BY[id].ans)byT[t][0]++}
   const mins=Math.round((Date.now()-SES.t0)/60000);
   const wrong=ids.filter(id=>SES.ans[id]!==BY[id].ans);
-  app.innerHTML=`<section class="card"><p class="dim">${esc(SES.title)} · ${mins} min</p><p class="big">${sc}%</p><p>${right} of ${n} correct.</p>
-  <table><thead><tr><th>Topic</th><th class="num">Score</th><th style="width:40%"></th></tr></thead><tbody>${Object.entries(byT).map(([t,[a,b]])=>`<tr><td>${esc(TN[t])}</td><td class="num">${a}/${b}</td><td><div class="bar"><i style="width:${pct(a,b)}%"></i></div></td></tr>`).join('')}</tbody></table>
+  const grade=x=>x>=80?'A':x>=70?'B':x>=60?'C':x>=50?'D':'F';
+  const weak=Object.entries(byT).map(([t,[a,b]])=>[t,pct(a,b),b]).sort((x,y)=>x[1]-y[1]);
+  const study=weak.filter(([,v])=>v<75).slice(0,4);
+  app.innerHTML=`<section class="card"><p class="dim">${esc(SES.title)} · ${mins} min</p><p class="big">${sc}%${SES.examDay?` <span style="font-size:.5em">predicted ${grade(sc)}</span>`:''}</p><p>${right} of ${n} correct.</p>
+  ${study.length?`<div class="note study"><b>Spend your next study hour on:</b><ol>${study.map(([t,v])=>`<li>${esc(TN[t])}: ${v}% <button class="btn sm" data-ms="${t}">Master it</button></li>`).join('')}</ol></div>`:'<div class="note">Every topic was at 75% or better. Keep going with mock exams.</div>'}
+  <h2 style="margin-top:18px">By topic</h2>
+  <table><thead><tr><th>Topic</th><th class="num">Score</th>${SES.examDay?'<th class="num">Grade</th>':''}<th class="hideS" style="width:36%"></th></tr></thead><tbody>${Object.entries(byT).map(([t,[a,b]])=>`<tr><td>${esc(TN[t])}</td><td class="num">${a}/${b}</td>${SES.examDay?`<td class="num">${grade(pct(a,b))}</td>`:''}<td class="hideS"><div class="bar"><i style="width:${pct(a,b)}%"></i></div></td></tr>`).join('')}</tbody></table>
   <div class="row" style="margin-top:14px">${wrong.length?`<button class="btn" id="redo">Practise the ${wrong.length} I missed</button>`:''}<button class="btn ghost" id="h">Home</button></div></section>
   <section class="card"><h2>Review every question</h2><div id="rev"></div></section>`;
   const rev=document.getElementById('rev');
@@ -113,15 +125,58 @@ function results(){
     return `<details class="bq" ${ok?'':'open'}><summary><b style="color:var(--${ok?'ok':'bad'})">${ok?'✓':'✗'} ${k+1}.</b> ${q.q}</summary>
     <div class="opts" style="margin-top:10px">${optHTML(q,id,true,a)}</div>${q.note?`<div class="note"><b>Takeaway:</b> ${q.note}</div>`:''}</details>`}).join('');
   document.getElementById('h').onclick=()=>{SES=null;home()};
+  app.querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>start('master',shuffle(inTopics([b.dataset.ms]).filter(q=>!mastered(q.id))).map(q=>q.id),'Master: '+TN[b.dataset.ms]));
   const r=document.getElementById('redo');if(r)r.onclick=()=>start('practice',wrong,'Missed from '+SES.title);
   window.scrollTo(0,0);
 }
 
 /* ---------- builders ---------- */
 const inTopics=ts=>pool().filter(q=>ts.includes(q.t));
-function mock(k){const r=rng(9973*k+17),p=pool(),pick=[];
-  for(const [t] of TOPICS){const qs=shuffle(p.filter(q=>q.t===t),r);pick.push(...qs.slice(0,WEIGHT[t]))}
-  return shuffle(pick,r).slice(0,40).map(q=>q.id);}
+function mock(k,n=40){const r=rng(9973*k+17),p=pool(),pick=[],f=n/42;
+  for(const [t] of TOPICS){const qs=shuffle(p.filter(q=>q.t===t),r);pick.push(...qs.slice(0,Math.ceil(WEIGHT[t]*f)))}
+  return shuffle(pick,r).slice(0,n).map(q=>q.id);}
+const weakIds=()=>pool().filter(q=>st(q.id).w>0).sort((a,b)=>{const A=st(a.id),B=st(b.id);return (B.w*2-B.r)-(A.w*2-A.r)||B.w/B.n-A.w/A.n}).slice(0,20).map(q=>q.id);
+
+/* ---------- cheat sheet / worked examples / sync ---------- */
+function back(){return `<button class="btn ghost sm" id="back">← Home</button>`}
+function bindBack(){document.getElementById('back').onclick=home;window.scrollTo(0,0)}
+function cheat(){app.innerHTML=`<section class="card cheat"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Cheat sheet</h2>${back()}</div>
+  <p class="dim">Everything the bank tests, on one page. Skim it the night before.</p>${CHEAT}</section>`;bindBack()}
+function worked(i){const W=WORKED[i];let k=0;
+  const draw=()=>{const done=W.steps.slice(0,k);
+    app.innerHTML=`<section class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(W.title)}</h2>${back()}</div>
+    <p class="dim">Worked example ${i+1} of ${WORKED.length} · step ${Math.min(k+1,W.steps.length)} of ${W.steps.length}</p>
+    <div class="setup">${W.setup}</div>
+    ${done.map(([q,o,a,w],j)=>`<div class="step"><p class="stem">${j+1}. ${fmt(q)}</p><div class="opts"><div class="opt ok"><span class="bub">✓</span><span class="ot">${fmt(o[a])}</span>${w?`<div class="why">${fmt(w)}</div>`:''}</div></div></div>`).join('')}
+    ${k<W.steps.length?(()=>{const [q,o,a]=W.steps[k];return `<div class="step"><p class="stem">${k+1}. ${fmt(q)}</p><div class="opts" id="wo">${o.map((x,j)=>`<button class="opt" data-j="${j}"><span class="bub">${'ABCD'[j]}</span><span class="ot">${fmt(x)}</span></button>`).join('')}</div><p class="verdict bad hide" id="wv"></p></div>`})()
+      :`<p class="verdict ok">Done. You built the whole thing.</p><div class="row">${i+1<WORKED.length?`<button class="btn" id="nx">Next example →</button>`:''}<button class="btn ghost" id="again">Restart</button></div>`}
+    </section>`;
+    document.getElementById('back').onclick=home;
+    app.querySelectorAll('#wo .opt').forEach(b=>b.onclick=()=>{const j=+b.dataset.j,[, ,a,w]=W.steps[k];
+      if(j===a){k++;draw();const st=app.querySelectorAll('.step');st[st.length-1].scrollIntoView({block:'center'})}
+      else{b.classList.add('bad');b.disabled=true;const v=document.getElementById('wv');v.classList.remove('hide');v.textContent='Not that one. Try again.'}});
+    const nx=document.getElementById('nx');if(nx)nx.onclick=()=>worked(i+1);
+    const ag=document.getElementById('again');if(ag)ag.onclick=()=>worked(i);};
+  draw();window.scrollTo(0,0)}
+function workedList(){app.innerHTML=`<section class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Worked examples</h2>${back()}</div>
+  <p class="dim">Build the tables from Dr. Obimbo's labs one cell at a time. Each step must be right before the next one opens.</p>
+  <div class="tools">${WORKED.map((w,i)=>`<button class="mode" data-w="${i}"><b>${esc(w.title)}</b><span>${w.steps.length} steps</span></button>`).join('')}</div></section>`;
+  bindBack();app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>worked(+b.dataset.w))}
+function sync(){const code=btoa(unescape(encodeURIComponent(JSON.stringify({v:1,stats:S.stats,mocks:S.mocks}))));
+  app.innerHTML=`<section class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Move progress between devices</h2>${back()}</div>
+  <p><b>1. On this device:</b> copy your progress code.</p><textarea id="out" readonly>${code}</textarea>
+  <div class="row" style="margin:8px 0 20px"><button class="btn" id="cp">Copy code</button><span class="dim" id="cpm"></span></div>
+  <p><b>2. On the other device:</b> paste the code here and import. Progress is merged: for each question, the record with more attempts wins.</p>
+  <textarea id="in" placeholder="Paste a progress code"></textarea>
+  <div class="row" style="margin-top:8px"><button class="btn" id="imp">Import and merge</button><span class="dim" id="impm"></span></div></section>`;
+  bindBack();
+  document.getElementById('cp').onclick=async()=>{const m=document.getElementById('cpm');try{await navigator.clipboard.writeText(code);m.textContent='Copied.'}catch(e){const t=document.getElementById('out');t.select();m.textContent='Selected: press Copy on your keyboard.'}};
+  document.getElementById('imp').onclick=()=>{const m=document.getElementById('impm');
+    try{const d=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('in').value.trim()))));let c=0;
+      for(const [id,x] of Object.entries(d.stats||{})){if(!S.stats[id]||x.n>S.stats[id].n){S.stats[id]=x;c++}}
+      for(const [k,v] of Object.entries(d.mocks||{}))S.mocks[k]=Math.max(v,S.mocks[k]??-1);
+      save();header();m.textContent='Imported. '+c+' question records updated.'}catch(e){m.textContent='That code could not be read. Copy the whole code and try again.'}};
+}
 
 /* ---------- home ---------- */
 let SEL=new Set(TOPICS.map(t=>t[0])),COUNT=20;
@@ -129,7 +184,18 @@ function home(){header();
   const p=pool();
   const missed=p.filter(q=>st(q.id).n&&!st(q.id).last).map(q=>q.id);
   const exams=EXAM_ORDER.map(e=>[e,p.filter(q=>q.exams.includes(e))]).filter(([,qs])=>qs.length);
+  const weak=weakIds();
   app.innerHTML=`
+  <section class="card">
+    <h2>Study tools</h2>
+    <div class="tools">
+      <button class="mode" id="tDay"><b>Exam-day mode</b><span>60 questions, 2 hours, no feedback until the end, then a predicted grade per topic.</span></button>
+      <button class="mode" id="tWeak" ${weak.length?'':'disabled'}><b>Weak-spot drill</b><span>${weak.length?`Your ${weak.length} most-missed questions, worst first.`:'Unlocks once you have missed something.'}</span></button>
+      <button class="mode" id="tCheat"><b>Cheat sheet</b><span>Definitions, closures, counts, FIRST/FOLLOW rules on one page.</span></button>
+      <button class="mode" id="tWork"><b>Worked examples</b><span>Subset construction, minimization, FIRST/FOLLOW, parse trace.</span></button>
+      <button class="mode" id="tSync"><b>Sync progress</b><span>Copy a code to move progress to your iPad or Mac.</span></button>
+    </div>
+  </section>
   <section class="card">
     <h2>Start practising</h2>
     <div class="modes">
@@ -174,12 +240,15 @@ function home(){header();
   <section class="card"><h2>Browse the bank</h2>
     <input type="search" id="q" placeholder="Search questions, e.g. pumping, CNF, FOLLOW, vertex cover…">
     <div id="list" style="margin-top:10px"></div>
-    <div class="row" style="margin-top:16px;justify-content:space-between"><span class="dim">${BANK.length} questions in total · progress is saved in this browser only</span><button class="btn ghost sm" id="reset">Reset progress</button></div>
+    <div class="row" style="margin-top:16px;justify-content:space-between"><span class="dim">${BANK.length} questions in total · progress is saved in this browser (use Sync progress to move it)</span><button class="btn ghost sm" id="reset">Reset progress</button></div>
   </section>`;
 
   const pickN=a=>COUNT?a.slice(0,COUNT):a;
   const sel=()=>inTopics([...SEL]);
   const $=i=>document.getElementById(i);
+  $('tDay').onclick=()=>start('exam',mock(Date.now()%100000+500,60),'Exam day',{secs:7200,examDay:true});
+  $('tWeak').onclick=()=>start('practice',weak,'Weak-spot drill');
+  $('tCheat').onclick=cheat;$('tWork').onclick=workedList;$('tSync').onclick=sync;
   $('mPractice').onclick=()=>start('practice',pickN(shuffle(sel())).map(q=>q.id),'Practice');
   $('mExam').onclick=()=>{const ids=pickN(shuffle(sel())).map(q=>q.id);start('exam',ids,'Timed exam',{secs:ids.length*90})};
   $('mMaster').onclick=()=>start('master',shuffle(sel().filter(q=>!mastered(q.id))).map(q=>q.id),'Mastery drill');
@@ -209,5 +278,5 @@ document.addEventListener('keydown',e=>{if(!SES||e.target.tagName==='INPUT'||e.m
   if(pos>=0&&pos<SES.ord[id].length){choose(SES.ord[id][pos]);return}
   if(k==='enter'||k==='arrowright'){const n=document.getElementById('next');if(n&&!n.disabled){e.preventDefault();n.click()}}
   if(k==='arrowleft'){const p=document.getElementById('prev');if(p&&!p.disabled)p.click()}});
-home();
+applyDisplay();home();
 }

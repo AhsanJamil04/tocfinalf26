@@ -24,9 +24,13 @@ function examsOf(src){
   if(!out.size) out.add('Concept questions');
   return [...out];
 }
+function refs(s,opts){
+  return s.replace(/(?:options? )?(?<![A-Za-z])\(([a-h])\)/g,(m,l)=>{const i=l.charCodeAt(0)-97;if(i>=opts.length)return m;
+    const h=fmt(opts[i][0]),plain=h.replace(/<[^>]+>/g,'');return '“'+(plain.length>46?plain.slice(0,44)+'…':h)+'”'});
+}
 function B(t,src,stem,ans,opts,note){
   const deep=t.endsWith('*');t=t.replace('*','');
   const a='abcdefgh'.indexOf(ans);
   BANK.push({id:hash(src+'|'+stem),t,deep,src,exams:examsOf(src),q:fmt(stem),ans:a,
-    o:opts.map(([x,w])=>({x:fmt(x),w:fmt(w||'')})),note:fmt(note||'')});
+    o:opts.map(([x,w])=>({x:fmt(x),w:refs(fmt(w||''),opts)})),note:refs(fmt(note||''),opts)});
 }
