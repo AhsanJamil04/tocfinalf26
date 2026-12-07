@@ -84,7 +84,13 @@ function renderQ(){
   on('prev',()=>{SES.i--;renderQ()});on('next',next);on('sub',finish);
   on('flag',()=>{SES.flag[id]=!SES.flag[id];renderQ()});
 }
-function confirmBox(){return Object.keys(SES.ans).length===0||window.__q===1||(window.__q=1,alert0('Press Quit again to leave. Your answers in this exam will be discarded.'),false)}
+function confirmBox(){return Object.keys(SES.ans).length===0||window.__q===1||(window.__q=1,alert0('Press Quit or Home again to leave. Your answers in this exam will be discarded.'),false)}
+/* ---------- floating dock: Home + back to top ---------- */
+const dock=document.getElementById('dock'),dTop=document.getElementById('dTop'),dHome=document.getElementById('dHome');
+function setDock(){dHome.hidden=!!document.getElementById('tCheat');dTop.hidden=scrollY<400;dock.hidden=dHome.hidden&&dTop.hidden}
+new MutationObserver(setDock).observe(document.getElementById('app'),{childList:true});addEventListener('scroll',setDock,{passive:true});
+dTop.onclick=()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+dHome.onclick=()=>{const q=document.getElementById('quit');if(SES&&q){q.click();if(SES){window.scrollTo(0,0);return}}else{clearInterval(TICK);SES=null;home()}window.scrollTo(0,0)};
 function choose(oi){const id=SES.ids[SES.i],q=BY[id];
   if(SES.mode==='exam'){SES.ans[id]=oi;renderQ();return}
   if(SES.ans[id]!==undefined)return;
@@ -180,7 +186,7 @@ function sync(){const code=btoa(unescape(encodeURIComponent(JSON.stringify({v:1,
 
 /* ---------- home ---------- */
 let SEL=new Set(TOPICS.map(t=>t[0])),COUNT=20;
-function home(){header();
+function home(){header();window.__q=0;
   const p=pool();
   const missed=p.filter(q=>st(q.id).n&&!st(q.id).last).map(q=>q.id);
   const exams=EXAM_ORDER.map(e=>[e,p.filter(q=>q.exams.includes(e))]).filter(([,qs])=>qs.length);
