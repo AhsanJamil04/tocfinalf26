@@ -91,8 +91,26 @@ sup,sub{font-size:.7em;line-height:0}
 .cheat h3{font:600 19px/1.25 'STIX Two Text',serif;margin:22px 0 8px;color:var(--blue)}
 :root[data-theme=dark] .cheat h3{color:#9db4ff}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cheat h3{color:#9db4ff}}
-.cheat ul{padding-left:20px;margin:0}.cheat li{margin:5px 0}
-table.cs td:first-child{font-weight:600;white-space:nowrap}table.cs td,table.cs th{text-align:left}
+.cheat{line-height:1.6}.cheat ul,.cheat ol{padding-left:22px;margin:6px 0 10px}.cheat li{margin:6px 0}.cheat p{margin:8px 0}
+.cheat h3{scroll-margin-top:14px}.cs-sec{border-top:1px solid var(--rule);padding-top:4px;margin-top:22px}
+.toc{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:10px 0 4px;font-size:14px}
+.toc a{color:var(--blue);background:var(--blue2);padding:4px 10px;border-radius:99px;text-decoration:none;font-weight:500}
+:root[data-theme=dark] .toc a{color:#c9d6ff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .toc a{color:#c9d6ff}}
+.toc a:hover{text-decoration:underline}.toc a:focus-visible,.tw:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.tw{overflow-x:auto;margin:12px 0;border:1px solid var(--rule);border-radius:10px;-webkit-overflow-scrolling:touch}
+table.cs{font-size:15px;line-height:1.5;min-width:100%}
+.cheat p.cap{font-weight:600;font-size:13px;letter-spacing:.02em;color:var(--mute);margin:16px 0 -6px}
+table.cs th,table.cs td{text-align:left;vertical-align:top;padding:9px 12px;border-top:1px solid var(--rule)}
+table.cs thead th{background:var(--blue2);color:var(--ink);font-weight:600;font-size:13px;border-top:0}
+table.cs tbody th{font-weight:600;color:var(--ink);font-size:15px}
+table.cs tbody tr:nth-child(even){background:var(--bg)}
+table.cs.wide tbody th{position:sticky;left:0;background:var(--paper);box-shadow:1px 0 0 var(--rule)}table.cs.wide tbody tr:nth-child(even) th{background:var(--bg)}
+table.cs.mid td{text-align:center;font-size:17px;color:var(--ok)}table.cs.mid thead th{text-align:center}table.cs.mid thead th:first-child{text-align:left}table.cs .no{color:var(--bad)}
+table.cs.narrow{min-width:0;width:auto}
+.trap,.key{padding:10px 14px;border-radius:8px;margin:12px 0;border-left:4px solid}
+.trap{background:var(--badbg);border-color:var(--bad)}.key{background:var(--blue2);border-color:var(--blue)}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+@media(max-width:600px){table.cs{font-size:14px}table.cs th,table.cs td{padding:8px 8px}table.cs.wide{min-width:560px}table.cs.mid thead th{font-size:11px;padding:8px 3px}table.cs.mid td{padding:8px 3px}.cheat p.cap:has(+ .tw .wide)::after{content:' · swipe for more →';font-weight:400}}
 .setup{background:var(--blue2);border-radius:10px;padding:12px 14px;font:16px/1.6 'STIX Two Text',serif;margin-bottom:16px}
 .step{border-top:1px solid var(--rule);padding:14px 0}.step .stem{font-size:18px;margin-bottom:10px}
 textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,monospace;padding:10px;border-radius:10px;border:1px solid var(--rule);background:var(--paper);color:var(--ink)}
@@ -109,9 +127,9 @@ textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,monospace;padding
 <div class="ring"><div><b id="mPct">0%</b>mastered</div><div class="dim" style="color:#fff;opacity:.8" id="mCnt"></div></div>
 </div></header>
 <main id="app"></main>
-<script src="bank-core.js?v=6"></script>
-<script src="bank1.js?v=6"></script><script src="bank2.js?v=6"></script><script src="bank3.js?v=6"></script><script src="bank4.js?v=6"></script><script src="bank5.js?v=6"></script>
-<script src="extras.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="bank-core.js?v=8"></script>
+<script src="bank1.js?v=8"></script><script src="bank2.js?v=8"></script><script src="bank3.js?v=8"></script><script src="bank4.js?v=8"></script><script src="bank5.js?v=8"></script>
+<script src="extras.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
