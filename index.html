@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CIS 3150 Test Bank</title>
+<meta name="claude:search" content="An exam-prep quiz app for a Theory of Computation course: hundreds of multiple-choice questions with an explanation for every option. Practice with instant feedback, take timed mock exams, or drill each topic or past exam until mastered. Styled like an exam blue book with bubble-sheet answer choices.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: focused, calm study tool; serious exam-hall energy, zero clutter.
+   IDEA: the university exam blue book + bubble answer sheet.
+   PICTURE: the question card itself, with bubble rows and inline explanations.
+   COLOUR and TYPE: blue-book blue, white paper, highlighter yellow; STIX Two (LaTeX look) for questions, Inter for UI.
+   LAYOUT: blue cover band, then one centred working column up to 860px; tables of mastery beneath. */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f7,#0b1120);--paper:light-dark(#ffffff,#121a2e);--ink:light-dark(#121826,#e6eaf3);--mute:light-dark(#5b6478,#9aa3b8);
+--rule:light-dark(#dde2ec,#243052);--blue:light-dark(#1f3f8f,#3a5bc0);--blue2:light-dark(#e6ecfa,#1a2647);
+--hi:#ffd84d;--ok:light-dark(#137345,#41c482);--okbg:light-dark(#e5f5ec,#10301f);--bad:light-dark(#b3261e,#ff7a70);--badbg:light-dark(#fbe9e7,#3a1614)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.cover{background:var(--blue);color:#fff;padding:clamp(22px,4vw,40px) max(5vw,16px) clamp(56px,7vw,84px)}
+.cover .in{max-width:860px;margin:auto;display:flex;gap:20px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.cover h1{font:600 clamp(30px,5vw,46px)/1.05 'STIX Two Text',serif;margin:0;text-wrap:balance}
+.cover p{margin:8px 0 0;opacity:.85;max-width:56ch}
+.ring{display:flex;align-items:center;gap:12px;font-size:14px}
+.ring b{font:600 34px/1 'STIX Two Text',serif;display:block}
+main{max-width:860px;margin:-44px auto 60px;padding:0 max(3vw,12px);display:grid;gap:18px}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:clamp(16px,3vw,28px)}
+h2{font:600 22px/1.2 'STIX Two Text',serif;margin:0 0 12px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.mode{border:1px solid var(--rule);background:var(--paper);border-radius:12px;padding:14px;text-align:left;min-height:96px}
+.mode:hover,.mode:focus-visible{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px var(--blue2)}
+.mode b{display:block;font-size:17px}.mode span{color:var(--mute);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--rule);background:var(--paper);border-radius:99px;padding:8px 14px;min-height:40px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:11px 18px;min-height:44px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--rule)}
+.btn:disabled{opacity:.4;cursor:default}
+.sm{padding:6px 12px;min-height:36px;font-size:14px;border-radius:8px}
+label.tg{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);min-height:36px}
+label.tg input{width:18px;height:18px;accent-color:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:9px 6px;border-top:1px solid var(--rule);text-align:left;vertical-align:middle}
+th{font-weight:500;color:var(--mute);font-size:13px;border-top:0}
+.bar{height:8px;background:var(--blue2);border-radius:9px;overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:9px}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.acts{white-space:nowrap;text-align:right}
+.mocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.mock{border:1px solid var(--rule);border-radius:10px;padding:10px;background:var(--paper);text-align:left;min-height:64px}
+.mock small{display:block;color:var(--mute);font-size:13px}
+/* quiz */
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.prog{height:6px;background:var(--blue2);border-radius:9px;overflow:hidden;margin:10px 0 18px}.prog i{display:block;height:100%;background:var(--blue)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-size:13px;background:var(--blue2);color:var(--ink);border-radius:6px;padding:2px 8px}
+.stem{font:400 20px/1.5 'STIX Two Text',serif;margin:0 0 16px}
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;text-align:left;border:1px solid var(--rule);background:var(--paper);border-radius:12px;padding:12px 14px;min-height:52px}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt:focus-visible{outline:3px solid var(--blue2);border-color:var(--blue)}
+.bub{width:30px;height:30px;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center;font:600 14px Inter;color:var(--mute)}
+.ot{font:400 17px/1.5 'STIX Two Text',serif}
+.why{grid-column:2;font:14px/1.5 Inter;color:var(--mute);margin-top:4px}
+.opt.sel{border-color:var(--blue);background:var(--blue2)}.opt.sel .bub{background:var(--blue);border-color:var(--blue);color:#fff}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .bub{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}.opt.bad .bub{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.ok .why{color:var(--ok)}.opt.bad .why{color:var(--bad)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.note{margin-top:14px;border-left:4px solid var(--hi);background:light-dark(#fff8d6,#2b2711);padding:10px 14px;border-radius:0 10px 10px 0;font-size:15px}
+.verdict{font-weight:600;margin:14px 0 0}.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:18px;flex-wrap:wrap}
+.grid{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px}
+.grid button{width:34px;height:34px;border-radius:8px;border:1px solid var(--rule);background:var(--paper);font-size:13px}
+.grid .a{background:var(--blue2)}.grid .f{box-shadow:inset 0 -4px 0 var(--hi)}.grid .c{outline:2px solid var(--blue)}
+.grid .ok{background:var(--okbg);border-color:var(--ok)}.grid .bad{background:var(--badbg);border-color:var(--bad)}
+.timer{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}
+.big{font:600 clamp(44px,8vw,64px)/1 'STIX Two Text',serif;margin:0}
+input[type=search]{width:100%;font:16px Inter;padding:11px 14px;border-radius:10px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);min-height:44px}
+details.bq{border-top:1px solid var(--rule);padding:10px 0}details.bq summary{cursor:pointer;font:17px/1.45 'STIX Two Text',serif}
+.dim{color:var(--mute);font-size:14px}
+sup,sub{font-size:.7em;line-height:0}
+.hide{display:none!important}
+@media(max-width:600px){.stem{font-size:18px}.ot{font-size:16px}td,th{padding:8px 3px}.hideS{display:none}.acts .btn{padding:6px 9px}}
+@media(prefers-reduced-motion:no-preference){.prog i,.bar i{transition:width .35s ease}}
+</style>
+</head>
+<body>
+<header class="cover"><div class="in">
+<div><h1>CIS 3150 Test Bank</h1>
+<p id="sub">Multiple-choice practice built from past finals, the F25 practice exam and the F26 course notes. Every option comes with an explanation.</p></div>
+<div class="ring"><div><b id="mPct">0%</b>mastered</div><div class="dim" style="color:#fff;opacity:.8" id="mCnt"></div></div>
+</div></header>
+<main id="app"></main>
+<script src="bank-core.js"></script>
+<script src="bank1.js"></script><script src="bank2.js"></script><script src="bank3.js"></script><script src="bank4.js"></script><script src="bank5.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

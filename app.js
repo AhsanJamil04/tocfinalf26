@@ -1,0 +1,213 @@
+{
+const TOPICS=[['reg','Regular languages & automata'],['pump','Pumping lemmas'],['cfl','CFGs, CNF & PDAs'],['parse','Parsing: FIRST/FOLLOW & LL(1)'],
+['clos','Closure properties'],['tm','Turing machines & variants'],['dec','Decidability, RE & reductions'],['count','Countability & diagonalization'],
+['cx','Complexity: P, NP, NP-complete'],['math','Sets, relations & induction'],['logic','Logical theories']];
+const TN=Object.fromEntries(TOPICS);
+const WEIGHT={reg:6,pump:3,cfl:5,parse:4,clos:3,tm:4,dec:6,count:2,cx:5,math:2,logic:2};
+const EXAM_ORDER=['F26 course notes','F25 Practice','F22 Final','F22 Midterm','F19 Final','F18 Final','F18 Midterm','F17 Final','F16 Final','F15 Final','F13 Final','F12 Final','Concept questions'];
+const app=document.getElementById('app');
+const BY=Object.fromEntries(BANK.map(q=>[q.id,q]));
+const KEY='cis3150.v1';
+let S={stats:{},mocks:{},opt:{deep:false,shuffle:false}};
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j)S={...S,...j,opt:{...S.opt,...(j.opt||{})}}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const st=id=>S.stats[id]||{n:0,r:0,s:0,w:0};
+const mastered=id=>st(id).s>=2;
+const pool=()=>BANK.filter(q=>S.opt.deep||!q.deep);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function record(id,ok){const x={...st(id)};x.n++;if(ok){x.r++;x.s++}else{x.s=0;x.w++}x.last=ok;S.stats[id]=x;save()}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r=Math.random){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const pct=(a,b)=>b?Math.round(100*a/b):0;
+function header(){const p=pool();const m=p.filter(q=>mastered(q.id)).length;
+  document.getElementById('mPct').textContent=pct(m,p.length)+'%';
+  document.getElementById('mCnt').textContent=m+' of '+p.length+' questions';}
+
+/* ---------- order of options (keep TRUE/FALSE and none/all-of-the-above in place) ---------- */
+function optOrder(q){const idx=q.o.map((_,i)=>i);
+  if(!S.opt.shuffle||q.o.length<3)return idx;
+  const fixed=i=>/^\((none|all)|^none of the above/i.test(q.o[i].x.trim());
+  const mov=shuffle(idx.filter(i=>!fixed(i)));return [...mov,...idx.filter(fixed)];}
+
+/* ---------- session ---------- */
+let SES=null,TICK=null;
+function start(mode,ids,title,opts={}){
+  clearInterval(TICK);
+  SES={mode,title,ids:[...ids],i:0,ans:{},flag:{},ord:{},done:{},mastery:mode==='master',mockKey:opts.mockKey,
+    secs:opts.secs||0,t0:Date.now(),goal:ids.length};
+  for(const id of SES.ids)SES.ord[id]=optOrder(BY[id]);
+  if(!SES.ids.length){alert0('Nothing to practise here: every question is already mastered. Reset progress below if you want to go again.');return}
+  if(mode==='exam'&&SES.secs){TICK=setInterval(()=>{const left=SES.secs-Math.floor((Date.now()-SES.t0)/1000);
+    const el=document.getElementById('timer');if(el)el.textContent=clock(left);if(left<=0){clearInterval(TICK);finish()}},1000)}
+  renderQ();window.scrollTo(0,0);
+}
+const clock=s=>{s=Math.max(0,s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function alert0(msg){const d=document.createElement('div');d.className='card';d.innerHTML='<p>'+esc(msg)+'</p>';app.prepend(d);setTimeout(()=>d.remove(),5000)}
+
+function optHTML(q,id,reveal,chosen){
+  return SES.ord[id].map((oi,pos)=>{const o=q.o[oi];let c='';
+    if(reveal){if(oi===q.ans)c='ok';else if(oi===chosen)c='bad'}else if(oi===chosen)c='sel';
+    const why=reveal?`<div class="why">${oi===q.ans?'✓ ':(oi===chosen?'✗ ':'')}${o.w||(oi===q.ans?'This is the correct answer.':'Not correct. Compare it with the correct option above or below.')}</div>`:'';
+    return `<button class="opt ${c}" data-o="${oi}" ${reveal?'disabled':''} aria-label="Option ${'ABCDEFGH'[pos]}"><span class="bub">${'ABCDEFGH'[pos]}</span><span class="ot">${o.x}</span>${why}</button>`}).join('');
+}
+function renderQ(){
+  const id=SES.ids[SES.i],q=BY[id],exam=SES.mode==='exam';
+  const chosen=SES.ans[id],reveal=!exam&&chosen!==undefined;
+  const total=SES.mastery?SES.goal:SES.ids.length;
+  const doneN=SES.mastery?Object.keys(SES.done).length:SES.i+(reveal?1:0);
+  const ok=chosen===q.ans;
+  app.innerHTML=`<section class="card">
+  <div class="top"><span><b style="color:var(--ink)">${esc(SES.title)}</b> · ${SES.mastery?`mastered ${doneN} / ${total} (answer each right twice in a row)`:`question ${SES.i+1} of ${total}`}</span>
+  <span>${exam&&SES.secs?'⏱ <span class="timer" id="timer">'+clock(SES.secs-Math.floor((Date.now()-SES.t0)/1000))+'</span> · ':''}<button class="btn ghost sm" id="quit">Quit</button></span></div>
+  <div class="prog"><i style="width:${pct(doneN,total)}%"></i></div>
+  <div class="tags"><span class="tag">${esc(TN[q.t])}</span><span class="tag">${esc(q.src)}</span>${q.deep?'<span class="tag">NP proof detail</span>':''}${S.stats[id]?`<span class="tag">you: ${st(id).r}/${st(id).n}</span>`:''}</div>
+  <p class="stem">${q.q}</p>
+  <div class="opts" id="opts">${optHTML(q,id,reveal,chosen)}</div>
+  ${reveal?`<p class="verdict ${ok?'ok':'bad'}">${ok?'Correct.':'Not quite. The correct answer is '+'ABCDEFGH'[SES.ord[id].indexOf(q.ans)]+'.'}</p>${q.note?`<div class="note"><b>Takeaway:</b> ${q.note}</div>`:''}`:''}
+  <div class="nav">
+    <span class="row">${SES.mastery?'':`<button class="btn ghost" id="prev" ${SES.i?'':'disabled'}>← Back</button>`}${exam?`<button class="btn ghost" id="flag">${SES.flag[id]?'Unflag':'Flag for review'}</button>`:''}</span>
+    <span class="row">${exam?`<button class="btn ghost" id="sub">Submit exam</button>`:''}<button class="btn" id="next" ${!exam&&!reveal?'disabled':''}>${SES.i===SES.ids.length-1&&!SES.mastery?(exam?'Review & submit':'Finish'):'Next →'}</button></span>
+  </div>
+  ${exam?`<div class="grid">${SES.ids.map((x,k)=>`<button data-j="${k}" class="${SES.ans[x]!==undefined?'a':''} ${SES.flag[x]?'f':''} ${k===SES.i?'c':''}">${k+1}</button>`).join('')}</div><p class="dim">Keys: A–H or 1–8 to answer, ← → to move. Flagged questions have a yellow underline.</p>`:'<p class="dim">Keys: A–H or 1–8 to answer, Enter for next.</p>'}
+  </section>`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(+b.dataset.o));
+  app.querySelectorAll('.grid button').forEach(b=>b.onclick=()=>{SES.i=+b.dataset.j;renderQ()});
+  const on=(i,f)=>{const e=document.getElementById(i);if(e)e.onclick=f};
+  on('quit',()=>{if(exam&&!confirmBox())return;clearInterval(TICK);SES=null;home()});
+  on('prev',()=>{SES.i--;renderQ()});on('next',next);on('sub',finish);
+  on('flag',()=>{SES.flag[id]=!SES.flag[id];renderQ()});
+}
+function confirmBox(){return Object.keys(SES.ans).length===0||window.__q===1||(window.__q=1,alert0('Press Quit again to leave. Your answers in this exam will be discarded.'),false)}
+function choose(oi){const id=SES.ids[SES.i],q=BY[id];
+  if(SES.mode==='exam'){SES.ans[id]=oi;renderQ();return}
+  if(SES.ans[id]!==undefined)return;
+  SES.ans[id]=oi;record(id,oi===q.ans);
+  if(SES.mastery&&mastered(id))SES.done[id]=1;
+  renderQ();}
+function next(){const id=SES.ids[SES.i];
+  if(SES.mode==='exam'){if(SES.i<SES.ids.length-1){SES.i++;renderQ()}else finish();return}
+  if(SES.mastery){
+    if(!mastered(id)){const pos=Math.min(SES.ids.length,SES.i+4);SES.ids.splice(pos,0,id);}
+    delete SES.ans[id];SES.i++;
+    if(SES.i>=SES.ids.length){return masteryDone()}
+    SES.ord[SES.ids[SES.i]]=optOrder(BY[SES.ids[SES.i]]);delete SES.ans[SES.ids[SES.i]];renderQ();window.scrollTo(0,0);return}
+  if(SES.i<SES.ids.length-1){SES.i++;renderQ();window.scrollTo(0,0)}else results();
+}
+function masteryDone(){app.innerHTML=`<section class="card"><h2>${esc(SES.title)}: mastered</h2><p>You answered every question in this set correctly twice in a row. Nice work.</p><button class="btn" id="h">Back to home</button></section>`;
+  document.getElementById('h').onclick=home;}
+function finish(){clearInterval(TICK);
+  if(SES.mode==='exam'){for(const id of SES.ids){const a=SES.ans[id];record(id,a===BY[id].ans)}}
+  results();}
+function results(){
+  const ids=SES.ids,n=ids.length,right=ids.filter(id=>SES.ans[id]===BY[id].ans).length,sc=pct(right,n);
+  if(SES.mockKey){const b=S.mocks[SES.mockKey];if(b===undefined||sc>b){S.mocks[SES.mockKey]=sc;save()}}
+  const byT={};for(const id of ids){const t=BY[id].t;byT[t]=byT[t]||[0,0];byT[t][1]++;if(SES.ans[id]===BY[id].ans)byT[t][0]++}
+  const mins=Math.round((Date.now()-SES.t0)/60000);
+  const wrong=ids.filter(id=>SES.ans[id]!==BY[id].ans);
+  app.innerHTML=`<section class="card"><p class="dim">${esc(SES.title)} · ${mins} min</p><p class="big">${sc}%</p><p>${right} of ${n} correct.</p>
+  <table><thead><tr><th>Topic</th><th class="num">Score</th><th style="width:40%"></th></tr></thead><tbody>${Object.entries(byT).map(([t,[a,b]])=>`<tr><td>${esc(TN[t])}</td><td class="num">${a}/${b}</td><td><div class="bar"><i style="width:${pct(a,b)}%"></i></div></td></tr>`).join('')}</tbody></table>
+  <div class="row" style="margin-top:14px">${wrong.length?`<button class="btn" id="redo">Practise the ${wrong.length} I missed</button>`:''}<button class="btn ghost" id="h">Home</button></div></section>
+  <section class="card"><h2>Review every question</h2><div id="rev"></div></section>`;
+  const rev=document.getElementById('rev');
+  rev.innerHTML=ids.map((id,k)=>{const q=BY[id],a=SES.ans[id],ok=a===q.ans;
+    return `<details class="bq" ${ok?'':'open'}><summary><b style="color:var(--${ok?'ok':'bad'})">${ok?'✓':'✗'} ${k+1}.</b> ${q.q}</summary>
+    <div class="opts" style="margin-top:10px">${optHTML(q,id,true,a)}</div>${q.note?`<div class="note"><b>Takeaway:</b> ${q.note}</div>`:''}</details>`}).join('');
+  document.getElementById('h').onclick=()=>{SES=null;home()};
+  const r=document.getElementById('redo');if(r)r.onclick=()=>start('practice',wrong,'Missed from '+SES.title);
+  window.scrollTo(0,0);
+}
+
+/* ---------- builders ---------- */
+const inTopics=ts=>pool().filter(q=>ts.includes(q.t));
+function mock(k){const r=rng(9973*k+17),p=pool(),pick=[];
+  for(const [t] of TOPICS){const qs=shuffle(p.filter(q=>q.t===t),r);pick.push(...qs.slice(0,WEIGHT[t]))}
+  return shuffle(pick,r).slice(0,40).map(q=>q.id);}
+
+/* ---------- home ---------- */
+let SEL=new Set(TOPICS.map(t=>t[0])),COUNT=20;
+function home(){header();
+  const p=pool();
+  const missed=p.filter(q=>st(q.id).n&&!st(q.id).last).map(q=>q.id);
+  const exams=EXAM_ORDER.map(e=>[e,p.filter(q=>q.exams.includes(e))]).filter(([,qs])=>qs.length);
+  app.innerHTML=`
+  <section class="card">
+    <h2>Start practising</h2>
+    <div class="modes">
+      <button class="mode" id="mPractice"><b>Practice</b><span>Instant feedback and why each option is right or wrong.</span></button>
+      <button class="mode" id="mExam"><b>Timed exam</b><span>Answer everything, then see your score and explanations.</span></button>
+      <button class="mode" id="mMaster"><b>Master selected topics</b><span>Repeats each question until you get it right twice in a row.</span></button>
+      <button class="mode" id="mMissed" ${missed.length?'':'disabled'}><b>Review mistakes</b><span>${missed.length} question${missed.length===1?'':'s'} you last got wrong.</span></button>
+    </div>
+    <p class="dim" style="margin:16px 0 8px">Topics</p>
+    <div class="row" id="chips">${TOPICS.map(([k,n])=>`<button class="chip" data-t="${k}" aria-pressed="${SEL.has(k)}">${esc(n)} <span class="dim">${p.filter(q=>q.t===k).length}</span></button>`).join('')}</div>
+    <div class="row" style="margin-top:12px;justify-content:space-between">
+      <span class="row"><span class="dim">Questions</span>${[10,20,40,0].map(c=>`<button class="chip" data-c="${c}" aria-pressed="${COUNT===c}">${c||'All'}</button>`).join('')}</span>
+      <span class="row"><button class="chip" id="all">Select all</button><button class="chip" id="none">Clear</button></span>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <label class="tg"><input type="checkbox" id="deep" ${S.opt.deep?'checked':''}> Include NP proof-construction details (not needed for F26: definitions and general steps only)</label>
+      <label class="tg"><input type="checkbox" id="shuf" ${S.opt.shuffle?'checked':''}> Shuffle answer order</label>
+    </div>
+  </section>
+
+  <section class="card"><h2>Practice exams</h2>
+    <p class="dim" style="margin-top:-6px">40 questions drawn across every topic in roughly the weighting of a final, 60 minutes. Each numbered exam is fixed, so you can retake it and beat your best.</p>
+    <div class="mocks">${Array.from({length:12},(_,i)=>i+1).map(k=>{const b=S.mocks['m'+k];return `<button class="mock" data-m="${k}"><b>Exam ${k}</b><small>${b===undefined?'not taken':'best '+b+'%'}</small></button>`}).join('')}
+    <button class="mock" id="mRand"><b>New random</b><small>fresh mix</small></button></div>
+  </section>
+
+  <section class="card"><h2>Topic mastery</h2>
+    <table><thead><tr><th>Topic</th><th class="num">Mastered</th><th class="hideS" style="width:24%"></th><th></th></tr></thead><tbody>
+    ${TOPICS.map(([k,n])=>{const qs=p.filter(q=>q.t===k),m=qs.filter(q=>mastered(q.id)).length;
+      return `<tr><td>${esc(n)}</td><td class="num">${m}/${qs.length}</td><td class="hideS"><div class="bar"><i style="width:${pct(m,qs.length)}%"></i></div></td>
+      <td class="acts"><button class="btn ghost sm" data-pt="${k}">Practice</button> <button class="btn sm" data-mt="${k}">Master</button></td></tr>`}).join('')}
+    </tbody></table></section>
+
+  <section class="card"><h2>Exam mastery</h2>
+    <p class="dim" style="margin-top:-6px">Every past question, converted to multiple choice. 'Take' runs it as a timed exam; 'Master' drills it until you know every question.</p>
+    <table><thead><tr><th>Source</th><th class="num">Mastered</th><th class="hideS" style="width:24%"></th><th></th></tr></thead><tbody>
+    ${exams.map(([e,qs],i)=>{const m=qs.filter(q=>mastered(q.id)).length;
+      return `<tr><td>${esc(e)} <span class="dim">· ${qs.length}</span></td><td class="num">${m}/${qs.length}</td><td class="hideS"><div class="bar"><i style="width:${pct(m,qs.length)}%"></i></div></td>
+      <td class="acts"><button class="btn ghost sm" data-te="${i}">Take</button> <button class="btn sm" data-me="${i}">Master</button></td></tr>`}).join('')}
+    </tbody></table></section>
+
+  <section class="card"><h2>Browse the bank</h2>
+    <input type="search" id="q" placeholder="Search questions, e.g. pumping, CNF, FOLLOW, vertex cover…">
+    <div id="list" style="margin-top:10px"></div>
+    <div class="row" style="margin-top:16px;justify-content:space-between"><span class="dim">${BANK.length} questions in total · progress is saved in this browser only</span><button class="btn ghost sm" id="reset">Reset progress</button></div>
+  </section>`;
+
+  const pickN=a=>COUNT?a.slice(0,COUNT):a;
+  const sel=()=>inTopics([...SEL]);
+  const $=i=>document.getElementById(i);
+  $('mPractice').onclick=()=>start('practice',pickN(shuffle(sel())).map(q=>q.id),'Practice');
+  $('mExam').onclick=()=>{const ids=pickN(shuffle(sel())).map(q=>q.id);start('exam',ids,'Timed exam',{secs:ids.length*90})};
+  $('mMaster').onclick=()=>start('master',shuffle(sel().filter(q=>!mastered(q.id))).map(q=>q.id),'Mastery drill');
+  $('mMissed').onclick=()=>start('practice',shuffle(missed),'Review mistakes');
+  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t;SEL.has(t)?SEL.delete(t):SEL.add(t);b.setAttribute('aria-pressed',SEL.has(t))});
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{COUNT=+b.dataset.c;app.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  $('all').onclick=()=>{SEL=new Set(TOPICS.map(t=>t[0]));home()};$('none').onclick=()=>{SEL=new Set();home()};
+  $('deep').onchange=e=>{S.opt.deep=e.target.checked;save();home()};
+  $('shuf').onchange=e=>{S.opt.shuffle=e.target.checked;save()};
+  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const k=+b.dataset.m;start('exam',mock(k),'Practice exam '+k,{secs:3600,mockKey:'m'+k})});
+  $('mRand').onclick=()=>start('exam',mock(Date.now()%100000+100),'Random practice exam',{secs:3600});
+  app.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>start('practice',shuffle(inTopics([b.dataset.pt])).map(q=>q.id),TN[b.dataset.pt]));
+  app.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>start('master',shuffle(inTopics([b.dataset.mt]).filter(q=>!mastered(q.id))).map(q=>q.id),'Master: '+TN[b.dataset.mt]));
+  app.querySelectorAll('[data-te]').forEach(b=>b.onclick=()=>{const [e,qs]=exams[+b.dataset.te];start('exam',qs.map(q=>q.id),e,{secs:qs.length*90})});
+  app.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{const [e,qs]=exams[+b.dataset.me];start('master',qs.filter(q=>!mastered(q.id)).map(q=>q.id),'Master: '+e)});
+  let armed=false;$('reset').onclick=e=>{if(!armed){armed=true;e.target.textContent='Click again to erase all progress';return}S.stats={};S.mocks={};save();home()};
+  const list=$('list');
+  const draw=()=>{const s=$('q').value.trim().toLowerCase();
+    const tmp=document.createElement('div');
+    const hits=BANK.filter(q=>{if(!s)return false;tmp.innerHTML=q.q+' '+q.src+' '+q.o.map(o=>o.x+' '+o.w).join(' ');return tmp.textContent.toLowerCase().includes(s)}).slice(0,40);
+    list.innerHTML=s?(hits.length?hits.map(q=>`<details class="bq"><summary>${q.q} <span class="dim">· ${esc(q.src)}</span></summary><div class="opts" style="margin-top:10px">${q.o.map((o,i)=>`<div class="opt ${i===q.ans?'ok':''}"><span class="bub">${'ABCDEFGH'[i]}</span><span class="ot">${o.x}</span><div class="why">${o.w||(i===q.ans?'Correct answer.':'')}</div></div>`).join('')}</div>${q.note?`<div class="note"><b>Takeaway:</b> ${q.note}</div>`:''}</details>`).join(''):'<p class="dim">No matches.</p>'):'<p class="dim">Type to search all questions and answers.</p>'};
+  $('q').oninput=draw;draw();
+}
+
+document.addEventListener('keydown',e=>{if(!SES||e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey)return;
+  const k=e.key.toLowerCase(),id=SES.ids[SES.i];let pos='abcdefgh'.indexOf(k);if(pos<0&&/^[1-8]$/.test(k))pos=+k-1;
+  if(pos>=0&&pos<SES.ord[id].length){choose(SES.ord[id][pos]);return}
+  if(k==='enter'||k==='arrowright'){const n=document.getElementById('next');if(n&&!n.disabled){e.preventDefault();n.click()}}
+  if(k==='arrowleft'){const p=document.getElementById('prev');if(p&&!p.disabled)p.click()}});
+home();
+}
