@@ -191,7 +191,7 @@ function home(){header();
     <div class="tools">
       <button class="mode" id="tDay"><b>Exam-day mode</b><span>60 questions, 2 hours, no feedback until the end, then a predicted grade per topic.</span></button>
       <button class="mode" id="tWeak" ${weak.length?'':'disabled'}><b>Weak-spot drill</b><span>${weak.length?`Your ${weak.length} most-missed questions, worst first.`:'Unlocks once you have missed something.'}</span></button>
-      <button class="mode" id="tCheat"><b>Cheat sheet</b><span>Definitions, closures, counts, FIRST/FOLLOW rules on one page.</span></button>
+      <button class="mode" id="tCheat"><b>Cheat sheet</b><span>Every definition from the Review slides, plus closures, counts and parsing rules.</span></button>
       <button class="mode" id="tWork"><b>Worked examples</b><span>Subset construction, minimization, FIRST/FOLLOW, parse trace.</span></button>
       <button class="mode" id="tSync"><b>Sync progress</b><span>Copy a code to move progress to your iPad or Mac.</span></button>
     </div>
