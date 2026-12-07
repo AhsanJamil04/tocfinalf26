@@ -123,7 +123,7 @@ B('reg','F22 Midterm P2a',"Which of the following is <b>NOT</b> part of the 5-tu
 "NFA = (Q, Σ, δ, q0, F).");
 
 B('reg','F18 Final P5d · F16 Final P2b · F13 Final P3c',"How many different <b>languages</b> can be recognized by a <b>two-state DFA</b> over the alphabet {a}?",'c',[
-["4","Too few. See the list in option (c)."],
+["4","Too few. The six are ∅, {ε}, a^*, a^+, (aa)^* and a(aa)^*."],
 ["5","Too few."],
 ["6","Correct. ∅, {ε}, a^*, a^+, (aa)^*, a(aa)^*. Each state has exactly one outgoing a-transition, and every choice of transitions and accept states gives one of these six."],
 ["7","Too many. Nothing else is possible with two states and a single letter."],

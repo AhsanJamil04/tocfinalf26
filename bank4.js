@@ -47,7 +47,7 @@ B('cx','F18 Final P5f',"Which problem is known to be in the class <b>P</b>?",'a'
 ["CIRCUIT-SAT","NP-complete."]],"");
 
 B('cx','F19 P3b · F17 P5f',"Which problem is known <b>for certain not</b> to be in P?",'a',[
-["What is the size of the largest vertex cover in G?","Correct. It isn't a decision problem, so by definition it isn't in P (or NP)."],
+["What is the size of the largest vertex cover in G?","Correct. Rule out the rest first: a clique of fixed size 100, Euler cycle and primality are all in P, and Hamilton cycle is NP-complete, so nobody knows whether it is in P. This one is an optimization question, not a yes/no decision problem, and P and NP contain only decision problems. Dr. Obimbo's L17 table makes the same split: decision versions are 'easy to verify', optimization versions are 'hard to verify'."],
 ["Does G have a clique of size 100?","In P (O(n^{100}) brute force)."],
 ["Does G have an Euler cycle?","In P."],
 ["Does G have a Hamilton cycle?","NP-complete, so it's unknown whether it's in P."],
@@ -62,7 +62,7 @@ B('cx','F16 Final P5f',"Which problem is known <b>not</b> to be NP-complete?",'c
 
 B('cx','F12 P1d · F13 P1f',"TRUE or FALSE: Finding a maximum clique in a graph is NP-complete.",'b',[
 ["TRUE","'Find the maximum' isn't a decision problem."],
-["FALSE","Correct. Only the decision version (is there a clique of size k?) is NP-complete."]],"");
+["FALSE","Correct. Only the decision version (is there a clique of size k?) is NP-complete. Finding the maximum is an optimization problem: L17 lists optimization versions as 'hard to solve, hard to verify', so they are NP-hard but not in NP."]],"");
 
 B('cx','F18 P1f · F17 P1c · F19 P1f',"TRUE or FALSE: {⟨G⟩ | G has a clique of size 50} is in P.",'a',[
 ["TRUE","Correct. k = 50 is a constant: test all C(n,50) = O(n^{50}) subsets, which is polynomial."],
