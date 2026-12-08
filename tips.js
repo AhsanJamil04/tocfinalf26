@@ -89,7 +89,7 @@ window.TIPS=[
 // ---- clos
 ['clos',/counterexample|not closed under intersection/i,'Memorize: a^nb^nc^m ∩ a^mb^nc^n = a^nb^nc^n (not CFL).'],
 ['clos',/regular language and a context-free|regular .* context-free language is/i,'CFL ∩ regular is always CFL (run the PDA and DFA together).'],
-['clos',/how do we prove/i,'Name the construction: complement = swap accept states (DFA); union of CFGs = S → S1 | S2; deciders = run both and combine.'],
+['clos',/how do we prove/i,'Name the construction: complement = swap accept states of a complete DFA (never an NFA); union of CFGs = S → S1 | S2; deciders = run both and combine.'],
 ['clos',/at least one|most correct|finite if and only if/i,'Closure works one way only: building from regular gives regular, but a regular result says nothing about the pieces.'],
 ['clos',/.*/,'Recite the table: Regular all ✓; CFL ✗ for ∩ and complement; decidable all ✓; recognizable ✗ for complement.'],
 // ---- tm
