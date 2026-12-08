@@ -21,7 +21,7 @@ window.TIPS=[
 ['cfl',/decides whether a CFG|BFS over derivations|polynomial-time algorithm/i,'A_CFG is decidable: convert to CNF and try derivations of 2n − 1 steps. CYK does it in O(n³), so it\'s in P.'],
 ['tm',/configuration|100 tape|LBA/i,'Configuration = state + head position + tape contents. Finite tape ⇒ finitely many (q · n · m^n) ⇒ loops can be detected.'],
 ['tm',/k-tape|simulat/i,'Simulation proofs: one tape holds all k tapes separated by #, with marks for each head. Same power, just slower.'],
-['tm',/blank|heptuple/i,'Heptuple (Q, Σ, Γ, δ, q0, B, F): B is the blank, in Γ but not in Σ.'],
+['tm',/blank|heptuple/i,'L12 tuple (Q, Σ, Γ, δ, q0, F); the A4 heptuple adds B, the blank: B ∈ Γ − Σ.'],
 ['dec',/not (turing-)?recognizable|not even/i,'Not recognizable: complement of A_TM and L_d. A_TM itself IS recognizable (just simulate).'],
 ['dec',/decidable but not regular/i,'Decidable but not regular: any CFL like 0^n1^n, or a^nb^nc^n. Decidable is a much bigger class.'],
 ['dec',/SAT/,'NP problems are decidable: brute force over all assignments always halts.'],
@@ -64,7 +64,7 @@ window.TIPS=[
 ['pump',/split|why does|hold/i,'CFL lemma: a tall parse tree repeats a variable on one path; that repeated piece gives v and y.'],
 ['pump',/.*/,'You choose s and i; the adversary chooses the split. Cover every split, then pump with i = 0 or 2.'],
 // ---- cfl
-['cfl',/4-tuple|6-tuple|transition function|component|instantaneous/i,'Memorize the tuples: CFG (V, Σ, R, S); PDA (Q, Σ, Γ, δ, q0, F) with δ : Q × Σ_ε × Γ_ε → P(Q × Γ_ε).'],
+['cfl',/4-tuple|6-tuple|transition function|component|instantaneous/i,'Slide tuples: CFG (V, T, P, S) (L05); PDA (Q, Σ, Γ, δ, q0, F) with δ : Q × Σ_ε × Γ_ε → P(Γ_ε × Q) (L07).'],
 ['cfl',/chomsky normal form|CNF/i,'CNF: only A → BC or A → a (plus S → ε). Derivations take 2n − 1 steps. CNF can still be ambiguous.'],
 ['cfl',/ambiguous/i,'Ambiguous needs just ONE string with two parse trees, not every string. Inherently ambiguous = every grammar is ambiguous.'],
 ['cfl',/more a's than b's|more 0s than 1s/i,'For "generates ALL strings with…", hunt for a short counterexample string the grammar can\'t derive (try ones starting and ending the "wrong" way).'],
@@ -94,7 +94,7 @@ window.TIPS=[
 ['clos',/.*/,'Recite the table: Regular all ✓; CFL ✗ for ∩ and complement; decidable all ✓; recognizable ✗ for complement.'],
 // ---- tm
 ['tm',/alphabet/i,'Σ ⊂ Γ and the blank ⊔ ∈ Γ − Σ, so Γ always has at least one more symbol than Σ.'],
-['tm',/how many states|at minimum/i,'q_accept ≠ q_reject is required, so at least 2 states; q0 may coincide with one of them. Don\'t confuse the 7-tuple with 7 states.'],
+['tm',/how many states|at minimum/i,'L12 TM = (Q, Σ, Γ, δ, q0, F): F is a set, so 1 state can do. Sipser\'s q_accept ≠ q_reject would force 2. Don\'t confuse tuple size with state count.'],
 ['tm',/100 tape squares|configurations/i,'Configurations = states × head positions × tape contents: q · 100 · m^100. Finite ⇒ like a finite automaton.'],
 ['tm',/equivalent|same power|write-once|two stacks|2 stacks|variant/i,'Same as TM: multi-tape, NTM, 2-stack PDA, counter machine, write-once. Weaker: 1-stack PDA, LBA, bounded tape.'],
 ['tm',/church|turing's thesis/i,'Church–Turing thesis: "algorithm" = "Turing machine". It is a thesis (not provable), not a theorem.'],

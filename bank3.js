@@ -1,11 +1,11 @@
 // Turing machines, variants, decidability, reductions, countability
-B('tm','F12/13/15/16/17/18/19/22 Finals (asked every year)',"In the course's formal definition of a Turing machine (Q, Σ, Γ, δ, q0, q_accept, q_reject), what is δ?",'a',[
+B('tm','F12/13/15/16/17/18/19/22 Finals (asked every year)',"In the course's formal definition of a Turing machine, (Q, Σ, Γ, δ, q0, F) in the L12 slides, what is δ?",'a',[
 ["δ : Q × Γ → Q × Γ × {L, R}","Correct. Read a tape symbol, then write a tape symbol and move left or right. There is no 'stay' move in the course's model."],
 ["δ : Q × Σ → Q × Σ × {L, R}","Must use Γ, the tape alphabet, since the machine reads and writes blanks and extra symbols."],
 ["δ : Q × Γ → Q × Γ × {L, R, S}","The S ('stay') move is a variant, not the course's definition."],
 ["δ : Q × Γ → P(Q × Γ × {L, R})","That is a non-deterministic TM."],
 ["δ : Q × Σ_ε × Γ_ε → P(Q × Γ_ε)","That is a PDA."]],
-"Memorize the TM 7-tuple. It appears on nearly every final.");
+"Memorize the TM tuple: (Q, Σ, Γ, δ, q0, F) in L12; the A4 heptuple adds the blank B; older finals used Sipser's (Q, Σ, Γ, δ, q0, q_accept, q_reject). δ is the same in all of them.");
 
 B('tm','TM definition',"Which statement about the alphabets of a TM is correct?",'c',[
 ["Σ contains the blank symbol ⊔","The input alphabet must <i>not</i> contain ⊔."],
@@ -17,11 +17,11 @@ B('tm','F13 Final P1c',"TRUE or FALSE: The tape alphabet may contain the same nu
 ["TRUE","Γ ⊇ Σ ∪ {⊔} with ⊔ ∉ Σ, so |Γ| ≥ |Σ| + 1."],
 ["FALSE","Correct. Γ must be strictly bigger than Σ."]],"");
 
-B('tm','TM definition',"How many states must a TM as defined in this course have, at minimum?",'b',[
-["1","q_accept and q_reject must be different states."],
-["2","Correct. q_accept ≠ q_reject. q0 may be one of them in the extreme case, but you need at least these two."],
-["3","q0 can coincide with q_accept or q_reject."],
-["7","7 is the number of tuple components, not states."]],"");
+B('tm','TM definition',"How many states must a TM as defined in this course (L12: (Q, Σ, Γ, δ, q0, F)) have, at minimum?",'a',[
+["1","Correct for the L12 definition: Q only needs q0, and F ⊆ Q may be ∅ or {q0}."],
+["2","That is Sipser's 7-tuple, where q_accept ≠ q_reject forces two states. The slides use a set F of final states instead."],
+["3","No definition needs three."],
+["6","6 is the number of tuple components, not states."]],"Slides: F ⊆ Q is a set of final states, so one state can be enough. With Sipser's q_accept and q_reject the answer is 2.");
 
 B('tm','F18 Final P5i · F12/13 P6a · F22 P6b · F25 Q8',"What components make up a <b>configuration</b> of a Turing machine?",'c',[
 ["input string, position of tape head, tape alphabet","Tape alphabet is fixed and part of the machine. The tape contents matter, not the original input."],

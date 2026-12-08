@@ -1,7 +1,7 @@
 // Context-free grammars, CNF, PDAs, closure properties
 B('cfl','F22 Midterm P3a · F12 Final P2b',"A context-free grammar is formally a 4-tuple. Which tuple is it?",'b',[
 ["(Q, Σ, δ, q0, F)","That is a finite automaton (5-tuple)."],
-["(V, Σ, R, S): variables, terminals, rules, start variable","Correct. V = finite set of variables, Σ = terminals, R = rules (variable → string of variables and terminals), S ∈ V."],
+["(V, T, P, S): variables, terminals, productions, start symbol","Correct (L05). V = variables, T = terminals, P = productions A → α with α ∈ (V ∪ T)*, S = start symbol. Sipser writes the same thing as (V, Σ, R, S)."],
 ["(V, Σ, Γ, S): variables, terminals, stack alphabet, start","Γ belongs to PDAs, not grammars."],
 ["(V, R, S, F): variables, rules, start, final variables","Grammars have no final variables, and Σ is missing."]],"");
 
@@ -172,7 +172,7 @@ B('cfl','F25 practice Q20',"Which is the PDA transition function δ as defined i
 ["Q × Σ × Γ_ε → Q × Γ_ε","Not a power set, so it isn't non-deterministic."],
 ["Q × Σ_ε × Γ_ε → Q × Γ","Not a power set."],
 ["Q × Σ × Γ → P(Q × Γ_ε)","Close, but the input and stack are missing ε."],
-["(none of the above)","Correct. The definition is δ : Q × Σ_ε × Γ_ε → P(Q × Γ_ε)."]],"");
+["(none of the above)","Correct. L07 defines δ : Q × Σ_ε × Γ_ε → P(Γ_ε × Q) (Sipser orders the pair as P(Q × Γ_ε)). Every option above drops an ε or the power set."]],"");
 
 B('cfl','F15 Final P3f',"Which is <b>not</b> a component of a (non-deterministic) pushdown automaton?",'d',[
 ["a finite stack alphabet","Γ, a component."],
