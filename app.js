@@ -185,12 +185,23 @@ function sync(){const code=btoa(unescape(encodeURIComponent(JSON.stringify({v:1,
 }
 
 /* ---------- cheat sheet 2.0: per-topic page with examples and a mini quiz ---------- */
+const G2REF={math:[['cs-sets']],reg:[['cs-lang'],['cs-mach'],['cs-reg']],pump:[['cs-pump']],
+  cfl:[['cs-cfg',0,'Fixing a grammar'],['cs-cfg','Grammars worth'],['cs-mach']],parse:[['cs-cfg','Fixing a grammar','Grammars worth']],
+  clos:[['cs-clos'],['cs-hier',0,'Variants of the Turing']],tm:[['cs-mach'],['cs-hier','Variants of the Turing'],['cs-tm']],
+  dec:[['cs-dec',0,'Countable or not'],['cs-tm','Encoding a TM']],count:[['cs-dec','Countable or not'],['cs-tm','Encoding a TM']],cx:[['cs-np']],logic:[['cs-logic']]};
+let CSDOM=null;
+function csPart(id,from,to){CSDOM=CSDOM||Object.assign(document.createElement('div'),{innerHTML:CHEAT});
+  const sec=CSDOM.querySelector('#'+id);if(!sec)return '';const kids=[...sec.children].slice(1);
+  const at=c=>kids.findIndex(k=>k.matches('p.cap')&&k.textContent.startsWith(c));
+  const a=from?at(from):0,b=to?at(to):kids.length;
+  return `<h4 class="g2h">${sec.querySelector('h3').innerHTML}${from||to?' <span class="dim">(part)</span>':''}</h4>`+kids.slice(a<0?0:a,b<0?kids.length:b).map(k=>k.outerHTML).join('').replace(/ id="cst(\d+)"/g,' id="g2c$1"').replace(/aria-labelledby="cst(\d+)"/g,'aria-labelledby="g2c$1"')}
+const g2ref=t=>(G2REF[t]||[]).map(([id,f,to])=>csPart(id,f,to)).join('');
 const g2s=t=>S.g2[t]||(S.g2[t]={});
 function g2(){SES=null;const tot=GUIDE.reduce((a,g)=>a+g.mins,0),nx=GUIDE.findIndex(g=>!g2s(g.t).done);
   app.innerHTML=`<section class="card cheat"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Cheat sheet 2.0</h2>${back()}</div>
   <p>A 9-hour plan. Work through the topics in order: each page has the must-knows, worked example questions to try on paper, and a 6-question mini quiz from past exams. Finish with a full exam-day run.</p>
   <div class="row" style="margin:8px 0 4px"><button class="btn" id="g2go">${nx<0?'All topics done. Start exam-day mode':nx?'Continue: '+esc(TN[GUIDE[nx].t]):'Start with '+esc(TN[GUIDE[0].t])} →</button></div>
-  <p class="cap" id="g2cap">Your plan (${Math.round(tot/60)} hours of topics + 2-hour exam)</p>
+  ${csPart('cs-map')}<p class="cap" id="g2cap">Your plan (${Math.round(tot/60)} hours of topics + 2-hour exam)</p>
   <div class="tw" role="region" tabindex="0" aria-labelledby="g2cap"><table class="cs g2t"><caption class="sr">Study plan</caption><thead><tr><th scope="col">#</th><th scope="col">Topic</th><th scope="col">Time</th><th scope="col">Quiz best</th><th scope="col">Done</th></tr></thead><tbody>
   ${GUIDE.map((g,i)=>{const s=g2s(g.t);return `<tr><td>${i+1}</td><th scope="row"><button class="lnk" data-g="${i}">${esc(TN[g.t])}</button></th><td>${g.mins} min</td><td>${s.best===undefined?'<span class="dim">—</span>':s.best+'/6'}</td><td>${s.done?'<span aria-hidden="true">✓</span><span class="sr">done</span>':'<span class="sr">not yet</span>'}</td></tr>`}).join('')}
   <tr><td>${GUIDE.length+1}</td><th scope="row"><button class="lnk" id="g2day">Exam-day mode</button></th><td>120 min</td><td colspan="2" class="dim">60 questions, graded per topic</td></tr>
@@ -206,12 +217,12 @@ function g2pick(t){const p=pool().filter(q=>q.t===t),grp=q=>{const x=st(q.id);re
 function g2t(i){SES=null;const g=GUIDE[i],t=g.t,ids=g2pick(t),ans={};
   app.innerHTML=`<section class="card cheat g2"><div class="row" style="justify-content:space-between"><span class="dim">Topic ${i+1} of ${GUIDE.length} · about ${g.mins} min</span><span class="row"><button class="btn ghost sm" id="g2plan">← Plan</button>${back()}</span></div>
   <h2 style="margin:10px 0 4px">${esc(TN[t])}</h2><p class="dim" style="margin-top:0">${g.why}</p>
-  <nav class="toc" aria-label="On this page"><a href="#g2k">1. Must know</a> · <a href="#g2e">2. Example questions</a> · <a href="#g2q">3. Mini quiz</a></nav>
+  <nav class="toc" aria-label="On this page"><a href="#g2k">1. Must know</a> · <a href="#g2r">2. Full reference</a> · <a href="#g2e">3. Example questions</a> · <a href="#g2q">4. Mini quiz</a></nav>
   <h3 id="g2k">1. Must know</h3>${g.know}
-  <button class="btn ghost sm" id="g2cs">Full tables for this topic in the cheat sheet →</button>
-  <h3 id="g2e">2. Example questions</h3><p class="dim">Try each one on paper first, then open the solution.</p>
+  <h3 id="g2r">2. Full reference</h3><p class="dim">Everything from cheat sheet 1.0 for this topic, so you never have to leave this page.</p>${g2ref(t)}
+  <h3 id="g2e">3. Example questions</h3><p class="dim">Try each one on paper first, then open the solution.</p>
   ${g.ex.map((e,j)=>`<details class="ex"><summary><b>Example ${j+1}.</b> ${e.q}</summary><div class="sol">${e.a}</div></details>`).join('')}
-  <h3 id="g2q">3. Mini quiz</h3><p class="dim">6 past-exam questions, ones you missed or haven't seen first. Answers count toward your mastery.</p>
+  <h3 id="g2q">4. Mini quiz</h3><p class="dim">6 past-exam questions, ones you missed or haven't seen first. Answers count toward your mastery.</p>
   <div id="g2quiz">${ids.map((id,k)=>{const q=BY[id];return `<div class="step" data-k="${k}"><div class="tags"><span class="tag">${esc(q.src)}</span></div><p class="stem">${k+1}. ${q.q}</p><div class="opts">${optOrder(q).map((oi,pos)=>`<button class="opt" data-q="${k}" data-o="${oi}" aria-label="Option ${'ABCDEFGH'[pos]}"><span class="bub">${'ABCDEFGH'[pos]}</span><span class="ot">${q.o[oi].x}</span></button>`).join('')}</div><div class="fb"></div></div>`}).join('')||'<p class="dim">No questions for this topic.</p>'}</div>
   <p class="verdict" id="g2score" aria-live="polite"></p>
   <div class="nav"><span class="row">${i?`<button class="btn ghost" id="g2prev">← ${esc(TN[GUIDE[i-1].t])}</button>`:''}<button class="btn ghost" id="g2new">New quiz</button></span>
@@ -220,7 +231,6 @@ function g2t(i){SES=null;const g=GUIDE[i],t=g.t,ids=g2pick(t),ans={};
   $('g2plan').onclick=g2;$('g2new').onclick=()=>{g2t(i);$('g2q').scrollIntoView()};
   if($('g2prev'))$('g2prev').onclick=()=>g2t(i-1);
   $('g2done').onclick=()=>{g2s(t).done=1;save();i+1<GUIDE.length?g2t(i+1):g2()};
-  $('g2cs').onclick=()=>{cheat();const b=$('back');b.textContent='← Back to '+TN[t];b.onclick=()=>g2t(i);const s=$(g.cs);if(s)s.scrollIntoView()};
   app.querySelectorAll('.toc a').forEach(a=>a.onclick=e=>{e.preventDefault();$(a.getAttribute('href').slice(1)).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
   app.querySelectorAll('#g2quiz .opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.q,oi=+b.dataset.o,id=ids[k],q=BY[id];if(ans[k]!==undefined)return;
     ans[k]=oi;const ok=oi===q.ans;record(id,ok);header();
