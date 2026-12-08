@@ -65,7 +65,7 @@ window.TIPS=[
 ['pump',/.*/,'You choose s and i; the adversary chooses the split. Cover every split, then pump with i = 0 or 2.'],
 // ---- cfl
 ['cfl',/4-tuple|6-tuple|transition function|component|instantaneous/i,'Slide tuples: CFG (V, T, P, S) (L05); PDA (Q, Σ, Γ, δ, q0, F) with δ : Q × Σ_ε × Γ_ε → P(Γ_ε × Q) (L07).'],
-['cfl',/chomsky normal form|CNF/i,'CNF: only A → BC or A → a (plus S → ε). Derivations take 2n − 1 steps. CNF can still be ambiguous.'],
+['cfl',/chomsky normal form|CNF/i,'CNF: only A → BC or A → a (plus S → ε; start never on a right side). A length-n ≥ 1 string takes 2n − 1 steps. CNF can still be ambiguous.'],
 ['cfl',/ambiguous/i,'Ambiguous needs just ONE string with two parse trees, not every string. Inherently ambiguous = every grammar is ambiguous.'],
 ['cfl',/more a's than b's|more 0s than 1s/i,'For "generates ALL strings with…", hunt for a short counterexample string the grammar can\'t derive (try ones starting and ending the "wrong" way).'],
 ['cfl',/how many (production|terminals)/i,'Count carefully: each | is a separate production; terminals are the symbols that never appear on a left side.'],
