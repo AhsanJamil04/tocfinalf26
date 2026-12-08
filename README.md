@@ -14,6 +14,7 @@ Open `index.html` in a browser (no build step). Progress is saved in your browse
 
 ## Study tools
 
+- **Exam tips**: every answer (practice, exams, mini quizzes, search) shows an exam tip matched to the question (tips.js).
 - **Cheat sheet 2.0**: a 9-hour plan through all 11 topics. Each topic page has must-know tables, exam traps, 3 worked example questions with step-by-step solutions, and a 6-question mini quiz from past exams (missed and unseen questions first), plus the full cheat sheet 1.0 reference for that topic. Tracks your best quiz score and which topics are done.
 - **Exam-day mode**: 60 questions in 2 hours with no feedback until the end, then a predicted grade overall and per topic.
 - **Weak-spot drill**: your 20 most-missed questions, worst first.

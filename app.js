@@ -70,7 +70,7 @@ function renderQ(){
   <div class="tags"><span class="tag">${esc(TN[q.t])}</span><span class="tag">${esc(q.src)}</span>${q.deep?'<span class="tag">NP proof detail</span>':''}${S.stats[id]?`<span class="tag">you: ${st(id).r}/${st(id).n}</span>`:''}</div>
   <p class="stem">${q.q}</p>
   <div class="opts" id="opts">${optHTML(q,id,reveal,chosen)}</div>
-  ${reveal?`<p class="verdict ${ok?'ok':'bad'}">${ok?'Correct.':'Not quite. The correct answer is '+'ABCDEFGH'[SES.ord[id].indexOf(q.ans)]+'.'}</p>${q.note?`<div class="note"><b>Takeaway:</b> ${q.note}</div>`:''}`:''}
+  ${reveal?`<p class="verdict ${ok?'ok':'bad'}">${ok?'Correct.':'Not quite. The correct answer is '+'ABCDEFGH'[SES.ord[id].indexOf(q.ans)]+'.'}</p>${q.note?`<div class="note"><b>Takeaway:</b> ${q.note}</div>`:''}${tipHTML(q)}`:''}
   <div class="nav">
     <span class="row">${SES.mastery?'':`<button class="btn ghost" id="prev" ${SES.i?'':'disabled'}>← Back</button>`}${exam?`<button class="btn ghost" id="flag">${SES.flag[id]?'Unflag':'Flag for review'}</button>`:''}</span>
     <span class="row">${exam?`<button class="btn ghost" id="sub">Submit exam</button>`:''}<button class="btn" id="next" ${!exam&&!reveal?'disabled':''}>${SES.i===SES.ids.length-1&&!SES.mastery?(exam?'Review & submit':'Finish'):'Next →'}</button></span>
@@ -129,7 +129,7 @@ function results(){
   const rev=document.getElementById('rev');
   rev.innerHTML=ids.map((id,k)=>{const q=BY[id],a=SES.ans[id],ok=a===q.ans;
     return `<details class="bq" ${ok?'':'open'}><summary><b style="color:var(--${ok?'ok':'bad'})">${ok?'✓':'✗'} ${k+1}.</b> ${q.q}</summary>
-    <div class="opts" style="margin-top:10px">${optHTML(q,id,true,a)}</div>${q.note?`<div class="note"><b>Takeaway:</b> ${q.note}</div>`:''}</details>`}).join('');
+    <div class="opts" style="margin-top:10px">${optHTML(q,id,true,a)}</div>${q.note?`<div class="note"><b>Takeaway:</b> ${q.note}</div>`:''}${tipHTML(q)}</details>`}).join('');
   document.getElementById('h').onclick=()=>{SES=null;home()};
   app.querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>start('master',shuffle(inTopics([b.dataset.ms]).filter(q=>!mastered(q.id))).map(q=>q.id),'Master: '+TN[b.dataset.ms]));
   const r=document.getElementById('redo');if(r)r.onclick=()=>start('practice',wrong,'Missed from '+SES.title);
@@ -237,7 +237,7 @@ function g2t(i){SES=null;const g=GUIDE[i],t=g.t,ids=g2pick(t),ans={};
     const box=app.querySelector(`.step[data-k="${k}"]`);
     box.querySelectorAll('.opt').forEach(x=>{const o=+x.dataset.o;x.disabled=true;
       if(o===q.ans||o===oi){x.classList.add(o===q.ans?'ok':'bad');x.insertAdjacentHTML('beforeend',`<div class="why">${o===q.ans?'✓ ':'✗ '}${q.o[o].w||(o===q.ans?'This is the correct answer.':'')}</div>`)}});
-    box.querySelector('.fb').innerHTML=`<p class="verdict ${ok?'ok':'bad'}">${ok?'Correct.':'Not quite.'}</p>${q.note?`<div class="note"><b>Takeaway:</b> ${q.note}</div>`:''}`;
+    box.querySelector('.fb').innerHTML=`<p class="verdict ${ok?'ok':'bad'}">${ok?'Correct.':'Not quite.'}</p>${q.note?`<div class="note"><b>Takeaway:</b> ${q.note}</div>`:''}${tipHTML(q)}`;
     const n=Object.keys(ans).length,r=Object.entries(ans).filter(([k,o])=>o===BY[ids[k]].ans).length,sc=$('g2score');
     if(n<ids.length){sc.className='verdict';sc.textContent=`${n} of ${ids.length} answered · ${r} correct`}
     else{const s=g2s(t);if(s.best===undefined||r>s.best)s.best=r;save();
@@ -336,7 +336,7 @@ function home(){header();window.__q=0;
   const draw=()=>{const s=$('q').value.trim().toLowerCase();
     const tmp=document.createElement('div');
     const hits=BANK.filter(q=>{if(!s)return false;tmp.innerHTML=q.q+' '+q.src+' '+q.o.map(o=>o.x+' '+o.w).join(' ');return tmp.textContent.toLowerCase().includes(s)}).slice(0,40);
-    list.innerHTML=s?(hits.length?hits.map(q=>`<details class="bq"><summary>${q.q} <span class="dim">· ${esc(q.src)}</span></summary><div class="opts" style="margin-top:10px">${q.o.map((o,i)=>`<div class="opt ${i===q.ans?'ok':''}"><span class="bub">${'ABCDEFGH'[i]}</span><span class="ot">${o.x}</span><div class="why">${o.w||(i===q.ans?'Correct answer.':'')}</div></div>`).join('')}</div>${q.note?`<div class="note"><b>Takeaway:</b> ${q.note}</div>`:''}</details>`).join(''):'<p class="dim">No matches.</p>'):'<p class="dim">Type to search all questions and answers.</p>'};
+    list.innerHTML=s?(hits.length?hits.map(q=>`<details class="bq"><summary>${q.q} <span class="dim">· ${esc(q.src)}</span></summary><div class="opts" style="margin-top:10px">${q.o.map((o,i)=>`<div class="opt ${i===q.ans?'ok':''}"><span class="bub">${'ABCDEFGH'[i]}</span><span class="ot">${o.x}</span><div class="why">${o.w||(i===q.ans?'Correct answer.':'')}</div></div>`).join('')}</div>${q.note?`<div class="note"><b>Takeaway:</b> ${q.note}</div>`:''}${tipHTML(q)}</details>`).join(''):'<p class="dim">No matches.</p>'):'<p class="dim">Type to search all questions and answers.</p>'};
   $('q').oninput=draw;draw();
 }
 
