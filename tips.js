@@ -98,8 +98,8 @@ window.TIPS=[
 ['tm',/100 tape squares|configurations/i,'Configurations = states × head positions × tape contents: q · 100 · m^100. Finite ⇒ like a finite automaton.'],
 ['tm',/equivalent|same power|write-once|two stacks|2 stacks|variant/i,'Same as TM: multi-tape, NTM, 2-stack PDA, counter machine, write-once. Weaker: 1-stack PDA, LBA, bounded tape.'],
 ['tm',/church|turing's thesis/i,'Church–Turing thesis: "algorithm" = "Turing machine". It is a thesis (not provable), not a theorem.'],
-['tm',/integer|base 5|push/i,'Stack as a number: push y → x = 5x + y; top = x mod 5; pop → x = ⌊x / 5⌋.'],
-['tm',/.*/,'A TM can move left and right and write; on the leftmost cell a left move keeps the head in place.'],
+['tm',/integer|base 5|push/i,'Stack as a number: push y → x = 5x + y; pop = read top (x mod 5), then x = ⌊x / 5⌋ (integer division).'],
+['tm',/.*/,'A TM reads, writes and moves L or R. Left boundary is model-specific: in Sipser\'s one-way tape (past finals) a left move on the leftmost cell keeps the head in place.'],
 // ---- dec
 ['dec',/recognizable but not decidable|not turing-decidable|undecidable\?|which language is undecidable/i,'Go-to answers: A_TM and HALT_TM are recognizable not decidable; complement of A_TM is not even recognizable.'],
 ['dec',/complement|both turing-recognizable/i,'L decidable ⇔ L and L̄ both recognizable. Decidable is closed under complement.'],

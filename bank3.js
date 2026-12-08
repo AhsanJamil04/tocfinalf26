@@ -96,7 +96,7 @@ B('tm','F18 Final P1e',"TRUE or FALSE: A non-deterministic PDA with two stacks i
 ["FALSE",""]],"");
 
 B('tm','F22 Final P5c',"Which is true of the Turing machine used in this course?",'d',[
-["It works on a 2-way infinite tape","The course's tape is infinite only to the right."],
+["It works on a 2-way infinite tape","Not in the Sipser model this question uses: its tape is infinite only to the right. (Left-boundary behaviour is model-specific; L13 calls the semi-infinite tape an equally powerful restriction.)"],
 ["The tape alphabet equals the input alphabet","Γ contains ⊔, which isn't in Σ."],
 ["The head moves right if it tries to move left off the leftmost square","It stays put."],
 ["The head stays in place if it tries to move left off the leftmost square","Correct."],
