@@ -234,7 +234,7 @@ B('dec','F15 Final P2a',"ONE_DFA = {⟨M, w⟩ | DFA M accepts only the string w
 ["It's undecidable","DFA questions like this are decidable."]],"");
 
 B('dec','Reductions: concept',"To prove a language X is <b>undecidable</b> using A_TM, you must show:",'b',[
-["X reduces to A_TM (a decider for A_TM would decide X)","Backwards. That only says X is no harder than A_TM."],
+["X reduces to A_TM (a decider for A_TM would decide X)","Backwards. That only shows X is no harder than A_TM (so X is recognizable), not that X is undecidable."],
 ["A_TM reduces to X: assume a decider R for X and use it to build a decider for A_TM, which is a contradiction","Correct. The known-hard problem is solved using the new one."],
 ["X is not in NP","Unrelated."],
 ["X's complement is recognizable","That doesn't show undecidability."]],
