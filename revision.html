@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CIS 3150 Final Revision</title>
+<meta name="claude:search" content="A 30-minute final exam revision sheet for a Theory of Computation course, split into eight timed blocks from set theory to NP-completeness. A start button runs a timer that highlights the block you should be on. Each block lists the must-know facts and the exam traps in compact tables, like a crib card or cram sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study, fast and exact, a crib card before the exam
+   IDEA a university exam timetable: one red header band, time slots hanging on the left
+   PICTURE the 30-minute bar split into eight topic slots, live with a timer, plus a nested hierarchy diagram
+   COLOUR Guelph red band, white paper, gold marker for "now", ink black
+   TYPE Archivo 800 display + Inter text
+   LAYOUT red band with title and timeline across the top; blocks below with hanging times; stack under 600px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121014);--ink:light-dark(#16121a,#eeeaf0);--mute:light-dark(#5b5560,#b3abb8);--line:light-dark(#e4dee6,#2e2833);--red:light-dark(#c20430,#a3122f);--redt:light-dark(#c20430,#ff6b80);--gold:#ffc72c;--tint:light-dark(#fbf3f4,#1d171b);--ok:light-dark(#0b7a45,#5fd39a);--no:light-dark(#b3001b,#ff7a8a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.top{background:var(--red);color:#fff}
+.top h1{font-size:clamp(32px,5vw,52px);font-weight:800;text-wrap:balance;max-width:16em}
+.top p{margin:10px 0 0;max-width:62ch;color:#ffe9ec}
+.wrap{max-width:1240px;margin:0 auto}
+.tl{display:flex;margin-top:26px;border-radius:10px;overflow:hidden;background:#7d0320;gap:2px;padding:2px}
+.tl a{flex:var(--m) 1 0;color:#fff;text-decoration:none;padding:12px 10px;background:#9e0328;font-size:14px;line-height:1.25;position:relative;min-height:74px;display:flex;flex-direction:column;justify-content:space-between}
+.tl a:hover,.tl a:focus-visible{background:#b0062f;outline:none}
+.tl a b{font-family:Archivo,sans-serif;font-size:13px;font-weight:700;color:#ffd7dd;white-space:nowrap}
+.tl a.now{background:var(--gold);color:#1a1000}
+.tl a.now b{color:#5a3f00}
+.tl a.done{background:#6a0219;color:#f3c5cc}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:2px solid #fff;background:#fff;color:var(--red);cursor:pointer}
+button.ghost{background:transparent;color:#fff}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.back{color:#fff;font-weight:600;min-height:44px;display:inline-flex;align-items:center;margin-right:6px}
+.clock{font:800 28px Archivo,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;font-size:14px;padding:8px max(5vw,16px);display:none;gap:12px;align-items:center}
+.bar.on{display:flex}
+.bar .clock{font-size:18px}
+.blk{border-top:1px solid var(--line);display:grid;grid-template-columns:150px minmax(0,1fr);gap:24px;max-width:1240px;margin:0 auto;padding:clamp(24px,3.5vw,44px) max(5vw,16px)}
+.blk.now{box-shadow:inset 6px 0 0 var(--gold)}
+.when{font:800 30px/1 Archivo,sans-serif;color:var(--redt);white-space:nowrap}
+.when small{display:block;font:600 14px Inter,sans-serif;color:var(--mute);margin-top:8px;white-space:normal}
+.blk h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px}
+.cols>.full{grid-column:1/-1}
+h3{font-size:17px;margin:4px 0 8px}
+p{margin:0 0 10px}
+ul{margin:0 0 10px;padding-left:20px}
+li{margin:3px 0}
+.scroll{overflow-x:auto;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+code,.m{font-family:ui-monospace,Menlo,monospace;font-size:14.5px;overflow-wrap:anywhere}
+.trap{background:var(--tint);border-radius:10px;padding:14px 16px}
+.trap h3{color:var(--redt)}
+.y{color:var(--ok);font-weight:700}
+.n{color:var(--no);font-weight:700}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:14px Inter,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.tick{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:var(--mute);cursor:pointer}
+.tick input{width:20px;height:20px;accent-color:var(--red)}
+.foot{color:var(--mute);font-size:14px}
+@media(max-width:760px){.blk{grid-template-columns:minmax(0,1fr);gap:10px}.cols{grid-template-columns:minmax(0,1fr)}.when{font-size:24px}.when small{display:inline;margin-left:10px}}
+@media(max-width:600px){.tl{flex-wrap:wrap}.tl a{flex:1 1 40%;min-height:58px}table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:no-preference){.tl a{transition:background .3s}}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"><span class="clock" id="clk2">0:00</span><span id="nowname">Ch 1 math</span></div>
+
+<header class="band top"><div class="wrap">
+<h1>CIS 3150 final: 30-minute revision</h1>
+<p>Eight blocks in exam order, from Obimbo's F26 Review slides. Press start and follow the gold slot; each block is the facts plus the traps that MCQs test.</p>
+<nav class="tl" id="tl" aria-label="Blocks"></nav>
+<div class="ctl"><a class="back" href="./">← Test bank</a><button id="go">Start 30-minute timer</button><button class="ghost" id="rs">Reset</button><span class="clock" id="clk">30:00</span></div>
+</div></header>
+
+<main id="blocks">
+
+<section class="blk" id="math"><div class="when">0–4<small>Ch 1 math</small></div><div>
+<h2>Sets, functions, relations, induction</h2>
+<div class="cols">
+<div><h3>Empty set (Review slide 7, all exam favourites)</h3>
+<div class="scroll"><table><tr><th>Statement</th><th>Answer</th></tr>
+<tr><td>∅ ⊆ ∅</td><td class="y">True</td></tr>
+<tr><td>∅ ∈ ∅</td><td class="n">False</td></tr>
+<tr><td>∅ ∈ {∅}</td><td class="y">True</td></tr>
+<tr><td>∅ ⊆ {∅}</td><td class="y">True</td></tr>
+<tr><td>{∅} ∩ {177, {∅}, {∅,{∅}}} = {∅}</td><td class="n">False</td></tr>
+<tr><td>{(1,2),(x,x),(x,y),(y,1)} ⊆ {1,x,2,y} × {2,y,1,x}</td><td class="y">True</td></tr>
+</table></div>
+<p>∈ asks "is it one of the listed elements?" ⊆ asks "is every element of the left also in the right?" |P(A)| = 2<sup>|A|</sup>, |A × B| = |A|·|B|, P(∅) = {∅}.</p></div>
+<div><h3>Function tables (A1 Q6–8)</h3>
+<ul><li><b>D<sub>f</sub></b> = f's left column (X).</li>
+<li><b>R<sub>f</sub></b> = values that actually appear, not all of Y.</li>
+<li>2-input g: <b>D<sub>g</sub> = rows × columns</b> = X × Y, never Y × X.</li>
+<li><b>R<sub>g</sub></b>: scan the whole grid. If it isn't exactly X or Y → "None of these".</li>
+<li>g(row, col); do the inside first: g(4, f(3)).</li>
+<li>One-to-one: no output repeats. Onto: range = codomain.</li></ul></div>
+<div><h3>Relations</h3>
+<p>Equivalence = <b>reflexive + symmetric + transitive</b>. Review example R = {(a,a),(a,c),(b,b),(c,a),(c,c)} on {a,b,c} → all three, so <b>D. equivalence relation</b> (classes {a,c}, {b}).</p></div>
+<div><h3>Induction</h3>
+<p>Base case → assume P(k) → prove P(k+1). Coins ≥ 8¢ from 3¢ and 5¢: base 8, 9, 10, then add 3¢. Precise hypothesis: <b>∃k₁,k₂ ∈ ℤ≥0, k = 3k₁ + 5k₂</b>.</p></div>
+</div>
+<label class="tick"><input type="checkbox" data-k="math"> Done</label></div></section>
+
+<section class="blk" id="reg"><div class="when">4–9<small>Regular</small></div><div>
+<h2>DFA, NFA, regex</h2>
+<div class="cols">
+<div class="full"><div class="scroll"><table><tr><th>Machine</th><th>Tuple</th><th>δ</th></tr>
+<tr><td>DFA</td><td>(Q, Σ, δ, q₀, F)</td><td class="m">Q × Σ → Q</td></tr>
+<tr><td>NFA</td><td>(Q, Σ, δ, q₀, F)</td><td class="m">Q × Σ → P(Q) &nbsp;(with ε-moves: Q × Σ<sub>ε</sub> → P(Q))</td></tr>
+<tr><td>PDA (L07)</td><td>(Q, Σ, Γ, δ, q₀, F)</td><td class="m">Q × Σ<sub>ε</sub> × Γ<sub>ε</sub> → P(Γ<sub>ε</sub> × Q) &nbsp;(Sipser: P(Q × Γ<sub>ε</sub>))</td></tr>
+<tr><td>TM (L12)</td><td>(Q, Σ, Γ, δ, q₀, F)</td><td class="m">Q × Γ → Q × Γ × {L, R}</td></tr>
+</table></div>
+<p>Always exactly <b>one</b> start state; F has <b>zero or more</b> final states. Nondeterministic → P( ). A TM reads Γ, never Σ. "Production rules" is never a machine component.</p></div>
+<div><h3>Regex</h3>
+<ul><li>Base: ∅, ε, a. Build with A + B, AB, A*.</li>
+<li>Precedence: <b>* &gt; concatenation &gt; +</b>. ab* = a(b*).</li>
+<li>∅* = {ε}; R∅ = ∅; ΣΣ⁺ = length ≥ 2.</li>
+<li>Review DFA (q₀ start and final; 0 and 1 swap pairs): accepts <b>even 0s and even 1s</b>.</li></ul></div>
+<div><h3>Algorithms</h3>
+<ul><li>NFA → DFA: <b>subset construction</b>, ≤ 2<sup>n</sup> states.</li>
+<li>Regex → NFA: <b>Thompson</b>.</li>
+<li>Minimize: start {final}, {non-final}; split until stable. Minimal DFA is unique.</li>
+<li>2-state DFAs over {a}: 6 languages. 1-state NFAs over {0,1}: 5.</li></ul></div>
+</div>
+<label class="tick"><input type="checkbox" data-k="reg"> Done</label></div></section>
+
+<section class="blk" id="pump"><div class="when">9–12<small>Pumping</small></div><div>
+<h2>Pumping lemmas prove "not regular" / "not CFL"</h2>
+<div class="cols">
+<div><div class="scroll"><table><tr><th></th><th>Regular</th><th>CFL</th></tr>
+<tr><td>Split</td><td>xyz</td><td>uvxyz</td></tr>
+<tr><td>Applies to</td><td>|s| ≥ p</td><td>|s| ≥ p</td></tr>
+<tr><td>Window</td><td>|xy| ≤ p (at the start)</td><td>|vxy| ≤ p (anywhere)</td></tr>
+<tr><td>Non-empty</td><td>|y| &gt; 0</td><td>|vy| &gt; 0</td></tr>
+<tr><td>Pump</td><td>xy<sup>i</sup>z, i ≥ 0</td><td>uv<sup>i</sup>xy<sup>i</sup>z, i ≥ 0</td></tr>
+<tr><td>Classic</td><td>0<sup>p</sup>1<sup>p</sup></td><td>a<sup>p</sup>b<sup>p</sup>c<sup>p</sup></td></tr>
+</table></div></div>
+<div class="trap"><h3>Traps</h3><ul>
+<li>L04 slide 9 prints |xy| ≥ p: it's <b>≤ p</b>.</li>
+<li>Pumpable ≠ regular (necessary, not sufficient).</li>
+<li>p-state DFA accepts a string of length ≥ p → language is <b>infinite</b>.</li>
+<li>n characters visit n + 1 states.</li>
+<li>Prime lengths: pump a = |x|+|z| times → a(1+|y|), not prime.</li>
+<li>Not regular ≠ not CFL (0<sup>n</sup>1<sup>n</sup> is CFL).</li></ul></div>
+</div>
+<label class="tick"><input type="checkbox" data-k="pump"> Done</label></div></section>
+
+<section class="blk" id="cfg"><div class="when">12–17<small>CFG, CNF, PDA</small></div><div>
+<h2>Grammars and pushdown automata</h2>
+<div class="cols">
+<div><h3>Grammar terms</h3><ul>
+<li>CFG = (V, T, P, S). Yield = leaves left to right.</li>
+<li><b>Ambiguous</b>: some string has 2 parse trees = 2 <i>leftmost</i> derivations. E → E+E | E*E | x gives x+y+z two.</li>
+<li>Useless variable: type 1 generates nothing; type 2 unreachable from S.</li>
+<li>Simplify: remove useless, ε-rules, unit rules.</li></ul>
+<h3>CNF</h3><ul>
+<li>Every rule A → BC or A → a (S → ε allowed). Every CFL has one.</li>
+<li>Order: fresh start S₀ → S, useless, ε, unit, terminals, break long rules.</li>
+<li>String of length n ≥ 1: exactly <b>2n − 1</b> steps (n−1 binary + n terminal).</li>
+<li>CNF can still be ambiguous.</li></ul></div>
+<div><h3>PDA</h3><ul>
+<li>Arrow a, b → c: read a, pop b, push c (any can be ε).</li>
+<li>0<sup>n</sup>1<sup>n</sup>: ε,ε→$; 0,ε→0; 1,0→ε; ε,$→ε. F = {q₁, q₄} (accepts ε).</li>
+<li>ID (q, w, γ): state, remaining input, stack top on the left.</li>
+<li>Nondeterministic PDA &gt; DPDA: ww<sup>R</sup> needs nondeterminism.</li></ul>
+<h3>Grammars to know</h3><div class="scroll"><table>
+<tr><td>0<sup>n</sup>1<sup>n</sup></td><td class="m">S → 0S1 | ε</td></tr>
+<tr><td>Palindromes</td><td class="m">S → 0S0 | 1S1 | 0 | 1 | ε</td></tr>
+<tr><td>Balanced ( )</td><td class="m">S → SS | (S) | ε</td></tr>
+<tr><td>Unambiguous expr</td><td class="m">E → E+T | T, T → T*F | F, F → (E) | id</td></tr></table></div></div>
+</div>
+<label class="tick"><input type="checkbox" data-k="cfg"> Done</label></div></section>
+
+<section class="blk" id="parse"><div class="when">17–20<small>Parsing</small></div><div>
+<h2>FIRST, FOLLOW, LL(1)</h2>
+<div class="cols">
+<div><ul>
+<li><b>FIRST(α)</b>: terminals that can start α; add ε if α ⇒* ε.</li>
+<li><b>FOLLOW(S)</b> always has $.</li>
+<li>B → αAβ: FOLLOW(A) gets FIRST(β) − {ε}; if β nullable or empty, add FOLLOW(B).</li>
+<li>Table M[A, t]: A → α for t ∈ FIRST(α); if α nullable, also t ∈ FOLLOW(A).</li>
+<li>LL(1) ⇔ no cell holds two rules.</li></ul></div>
+<div><ul>
+<li>Parse: stack $S, input w$. Variable on top → replace with M[A, a] pushed reversed. Terminal match → pop + advance. Both $ → accept.</li>
+<li>Left recursion A → Aα | β ⇒ A → βA′, A′ → αA′ | ε.</li>
+<li>Left factor A → ab | ac ⇒ A → aA′, A′ → b | c.</li>
+<li>Left-recursive or ambiguous → never LL(1). Fixing them doesn't guarantee LL(1).</li></ul></div>
+</div>
+<label class="tick"><input type="checkbox" data-k="parse"> Done</label></div></section>
+
+<section class="blk" id="clos"><div class="when">20–22<small>Closure</small></div><div>
+<h2>Closed under the operation?</h2>
+<div class="cols">
+<div><div class="scroll"><table><tr><th>Class</th><th>∪</th><th>∘</th><th>*</th><th>∩</th><th>¬</th></tr>
+<tr><td>Regular</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+<tr><td>CFL</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="n">✗</td><td class="n">✗</td></tr>
+<tr><td>Decidable</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+<tr><td>RE</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="n">✗</td></tr></table></div></div>
+<div class="trap"><h3>Traps</h3><ul>
+<li>CFL ∩ regular is <b>always</b> CFL.</li>
+<li>a<sup>n</sup>b<sup>n</sup>c<sup>m</sup> ∩ a<sup>m</sup>b<sup>n</sup>c<sup>n</sup> = a<sup>n</sup>b<sup>n</sup>c<sup>n</sup>: CFL ∩ CFL may not be CFL.</li>
+<li>"Not closed" means not always, not never.</li>
+<li>Complement: swap finals of a <b>complete DFA</b>, never an NFA.</li></ul></div>
+</div>
+<label class="tick"><input type="checkbox" data-k="clos"> Done</label></div></section>
+
+<section class="blk" id="tm"><div class="when">22–26<small>TMs, decidability</small></div><div>
+<h2>Turing machines and what they can't do</h2>
+<div class="cols">
+<div class="full"><div class="fig" id="hfig" role="img" aria-label="Nested classes: regular inside context-free inside decidable inside recognizable inside all languages, with an example language in each ring"><svg id="hsvg"></svg></div></div>
+<div><h3>Must know</h3><ul>
+<li>Decidable = TM halts on every input. RE = halts and accepts on w ∈ L, may loop otherwise.</li>
+<li><b>L and its complement both RE ⇔ L decidable.</b></li>
+<li>Same power as a TM: multi-tape, NTM (BFS), semi-infinite tape, 2-stack PDA, counter machine (push y: x = 5x + y; pop: x mod 5, then x = ⌊x/5⌋).</li>
+<li>Weaker: LBA, TM on first N squares (= finite automaton), 1-stack PDA.</li>
+<li>Turing's thesis: anything mechanical can be done by a TM.</li>
+<li>Unary integers, 0 separates: 11011 = (2, 2).</li></ul></div>
+<div><h3>Decidable?</h3><div class="scroll"><table>
+<tr><td>A<sub>DFA</sub>, E<sub>DFA</sub>, EQ<sub>DFA</sub>, A<sub>CFG</sub>, E<sub>CFG</sub>, A<sub>LBA</sub></td><td class="y">Yes</td></tr>
+<tr><td>A<sub>TM</sub>, HALT<sub>TM</sub>, PCP</td><td class="n">No</td><td>but RE</td></tr>
+<tr><td>E<sub>TM</sub>, EQ<sub>TM</sub>, ALL<sub>CFG</sub>, EQ<sub>CFG</sub>, CFG ambiguous?</td><td class="n">No</td></tr>
+<tr><td>complement of A<sub>TM</sub>, L<sub>d</sub></td><td class="n">No</td><td>not RE</td></tr></table></div>
+<ul><li>Encoding: 0→0, 1→10, comma→110, R→1110, L→11110, →→111110.</li>
+<li>Diagonalization: flip the diagonal → a row no TM has.</li>
+<li>PCP: pick indices (repeats OK, m ≥ 1) so top = bottom.</li>
+<li>Countable: TMs, Σ*, ℚ. Uncountable: ℝ, all languages.</li></ul></div>
+</div>
+<label class="tick"><input type="checkbox" data-k="tm"> Done</label></div></section>
+
+<section class="blk" id="cx"><div class="when">26–30<small>Complexity, logic</small></div><div>
+<h2>P, NP, big-O</h2>
+<div class="cols">
+<div><ul>
+<li><b>O</b> upper, <b>Ω</b> lower, <b>Θ</b> both. Drop constants and lower terms.</li>
+<li>lg n &lt; √n &lt; n &lt; n lg n &lt; n² &lt; 2<sup>n</sup> &lt; n! &lt; n<sup>n</sup>. log n² = Θ(log n); 2<sup>n</sup> ≠ Θ(3<sup>n</sup>).</li>
+<li>Binary search lg n, merge sort n lg n, quicksort n lg n avg / n² worst, TSP DP n²2<sup>n</sup>.</li>
+<li>P ⊆ NP; P = NP is open. NP = yes-answers checkable in poly time.</li>
+<li><b>NP-complete = in NP + NP-hard.</b> Reduce <i>from</i> the known NPC problem <i>to</i> the new one.</li></ul></div>
+<div><ul>
+<li>NPC: SAT (Cook–Levin), 3-SAT, vertex cover, clique, independent set, Hamilton cycle.</li>
+<li>In P: Euler cycle, 2-SAT, shortest path, fixed-k clique.</li>
+<li>Optimization ("find the max") is not a decision problem → not in NP.</li>
+<li>3-SAT → vertex cover: k = n + 2m.</li>
+<li>Logic: MP (P→Q, P ⊢ Q), MT (P→Q, ¬Q ⊢ ¬P), DS (P∨Q, ¬P ⊢ Q), HS (chain). P → Q ≡ ¬P ∨ Q ≡ ¬Q → ¬P.</li></ul></div>
+</div>
+<label class="tick"><input type="checkbox" data-k="cx"> Done</label></div></section>
+
+<section class="band wrap"><p class="foot">Facts checked against the Review, L00–L17 slides and the study site's cheat sheet. Your ticks stay in this browser only.</p></section>
+</main>
+
+<script>
+{
+const B=[["math","Ch 1 math",0,4],["reg","Regular",4,9],["pump","Pumping",9,12],["cfg","CFG, CNF, PDA",12,17],["parse","Parsing",17,20],["clos","Closure",20,22],["tm","TMs, decidability",22,26],["cx","Complexity, logic",26,30]];
+const tl=document.getElementById('tl');
+tl.innerHTML=B.map(b=>`<a href="#${b[0]}" style="--m:${b[3]-b[2]}" data-id="${b[0]}"><b>${b[2]}–${b[3]}</b>${b[1]}</a>`).join('');
+const clk=document.getElementById('clk'),clk2=document.getElementById('clk2'),bar=document.getElementById('bar'),nm=document.getElementById('nowname');
+let t0=null,iv=null;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function mark(min){
+  for(const b of B){
+    const a=tl.querySelector(`[data-id=${b[0]}]`),sec=document.getElementById(b[0]);
+    const now=min!==null&&min>=b[2]&&min<b[3];
+    a.classList.toggle('now',now);a.classList.toggle('done',min!==null&&min>=b[3]);
+    sec.classList.toggle('now',now);
+    if(now)nm.textContent=b[1];
+  }
+}
+function tick(){
+  const s=(Date.now()-t0)/1000,left=Math.max(0,1800-s);
+  clk.textContent=fmt(left);clk2.textContent=fmt(left)+' left';
+  mark(Math.min(s/60,29.99));
+  if(left<=0){clearInterval(iv);nm.textContent='Time. Good luck!'}
+}
+document.getElementById('go').addEventListener('click',()=>{
+  if(iv)return;
+  t0=Date.now();store.set('cis3150-rev-t0',String(t0));
+  bar.classList.add('on');iv=setInterval(tick,1000);tick();
+});
+document.getElementById('rs').addEventListener('click',()=>{
+  clearInterval(iv);iv=null;t0=null;store.set('cis3150-rev-t0','');
+  clk.textContent='30:00';bar.classList.remove('on');mark(null);
+});
+const saved=Number(store.get('cis3150-rev-t0'));
+if(saved&&Date.now()-saved<1800000){t0=saved;bar.classList.add('on');iv=setInterval(tick,1000);tick()}
+for(const c of document.querySelectorAll('.tick input')){
+  c.checked=store.get('cis3150-rev-'+c.dataset.k)==='1';
+  c.addEventListener('change',()=>store.set('cis3150-rev-'+c.dataset.k,c.checked?'1':''));
+}
+const R=[["All languages","complement of ATM, Ld"],["Recognizable (RE)","ATM, PCP, HALT"],["Decidable","0ⁿ1ⁿ2ⁿ, ww"],["Context-free","0ⁿ1ⁿ, wwᴿ"],["Regular","0*1*"]];
+const s=document.getElementById('hsvg');
+const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight,n=R.length,narrow=W<520;
+  let h='';
+  R.forEach((r,i)=>{
+    const pad=i*(narrow?14:Math.min(46,W*.05)),py=i*(H/(n*2+.6));
+    const x=pad+2,y=py+2,w=W-2*pad-4,hh=H-2*py-4;
+    const op=.12+i*.14;
+    h+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="${Math.min(28,hh/2)}" fill="var(--red)" fill-opacity="${op}" stroke="var(--red)" stroke-opacity=".5"/>`;
+    h+=`<text x="${x+14}" y="${y+21}" fill="var(--ink)" font-size="${narrow?13:14}"><tspan font-weight="600">${r[0]}</tspan><tspan fill="var(--mute)"> ${r[1]}</tspan></text>`;
+  });
+  s.innerHTML=h;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+}
+</script>
+</body>
+</html>

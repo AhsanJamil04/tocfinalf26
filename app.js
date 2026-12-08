@@ -256,6 +256,7 @@ function home(){header();window.__q=0;
     <h2>Study tools</h2>
     <div class="tools">
       <button class="mode hl" id="tG2"><b>Cheat sheet 2.0</b><span>9-hour plan: must-knows, worked examples and a mini quiz for each topic.</span></button>
+      <a class="mode" href="revision.html"><b>30-minute revision</b><span>Last-look sheet: 8 timed blocks, Ch 1 to NP, with a timer.</span></a>
       <button class="mode" id="tDay"><b>Exam-day mode</b><span>60 questions, 2 hours, no feedback until the end, then a predicted grade per topic.</span></button>
       <button class="mode" id="tWeak" ${weak.length?'':'disabled'}><b>Weak-spot drill</b><span>${weak.length?`Your ${weak.length} most-missed questions, worst first.`:'Unlocks once you have missed something.'}</span></button>
       <button class="mode" id="tCheat"><b>Cheat sheet</b><span>Every definition from the Review slides, plus closures, counts and parsing rules.</span></button>
