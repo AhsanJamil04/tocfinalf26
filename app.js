@@ -8,7 +8,7 @@ const EXAM_ORDER=['F26 course notes','F25 Practice','F22 Final','F22 Midterm','F
 const app=document.getElementById('app');
 const BY=Object.fromEntries(BANK.map(q=>[q.id,q]));
 const KEY='cis3150.v1';
-let S={stats:{},mocks:{},opt:{deep:false,shuffle:false,theme:'',zoom:1}};
+let S={stats:{},mocks:{},g2:{},opt:{deep:false,shuffle:false,theme:'',zoom:1}};
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j)S={...S,...j,opt:{...S.opt,...(j.opt||{})}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const st=id=>S.stats[id]||{n:0,r:0,s:0,w:0};
@@ -184,6 +184,56 @@ function sync(){const code=btoa(unescape(encodeURIComponent(JSON.stringify({v:1,
       save();header();m.textContent='Imported. '+c+' question records updated.'}catch(e){m.textContent='That code could not be read. Copy the whole code and try again.'}};
 }
 
+/* ---------- cheat sheet 2.0: per-topic page with examples and a mini quiz ---------- */
+const g2s=t=>S.g2[t]||(S.g2[t]={});
+function g2(){SES=null;const tot=GUIDE.reduce((a,g)=>a+g.mins,0),nx=GUIDE.findIndex(g=>!g2s(g.t).done);
+  app.innerHTML=`<section class="card cheat"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Cheat sheet 2.0</h2>${back()}</div>
+  <p>A 9-hour plan. Work through the topics in order: each page has the must-knows, worked example questions to try on paper, and a 6-question mini quiz from past exams. Finish with a full exam-day run.</p>
+  <div class="row" style="margin:8px 0 4px"><button class="btn" id="g2go">${nx<0?'All topics done. Start exam-day mode':nx?'Continue: '+esc(TN[GUIDE[nx].t]):'Start with '+esc(TN[GUIDE[0].t])} →</button></div>
+  <p class="cap" id="g2cap">Your plan (${Math.round(tot/60)} hours of topics + 2-hour exam)</p>
+  <div class="tw" role="region" tabindex="0" aria-labelledby="g2cap"><table class="cs g2t"><caption class="sr">Study plan</caption><thead><tr><th scope="col">#</th><th scope="col">Topic</th><th scope="col">Time</th><th scope="col">Quiz best</th><th scope="col">Done</th></tr></thead><tbody>
+  ${GUIDE.map((g,i)=>{const s=g2s(g.t);return `<tr><td>${i+1}</td><th scope="row"><button class="lnk" data-g="${i}">${esc(TN[g.t])}</button></th><td>${g.mins} min</td><td>${s.best===undefined?'<span class="dim">—</span>':s.best+'/6'}</td><td>${s.done?'<span aria-hidden="true">✓</span><span class="sr">done</span>':'<span class="sr">not yet</span>'}</td></tr>`}).join('')}
+  <tr><td>${GUIDE.length+1}</td><th scope="row"><button class="lnk" id="g2day">Exam-day mode</button></th><td>120 min</td><td colspan="2" class="dim">60 questions, graded per topic</td></tr>
+  </tbody></table></div>
+  <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn ghost sm" id="g2reset">Clear done marks</button></div></section>`;
+  bindBack();
+  const day=()=>start('exam',mock(Date.now()%100000+500,60),'Exam day',{secs:7200,examDay:true});
+  document.getElementById('g2go').onclick=()=>nx<0?day():g2t(nx);document.getElementById('g2day').onclick=day;
+  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>g2t(+b.dataset.g));
+  document.getElementById('g2reset').onclick=()=>{for(const k in S.g2)delete S.g2[k].done;save();g2()};}
+function g2pick(t){const p=pool().filter(q=>q.t===t),grp=q=>{const x=st(q.id);return !x.n?1:x.last===false?0:mastered(q.id)?3:2};
+  return [0,1,2,3].flatMap(k=>shuffle(p.filter(q=>grp(q)===k))).slice(0,6).map(q=>q.id)}
+function g2t(i){SES=null;const g=GUIDE[i],t=g.t,ids=g2pick(t),ans={};
+  app.innerHTML=`<section class="card cheat g2"><div class="row" style="justify-content:space-between"><span class="dim">Topic ${i+1} of ${GUIDE.length} · about ${g.mins} min</span><span class="row"><button class="btn ghost sm" id="g2plan">← Plan</button>${back()}</span></div>
+  <h2 style="margin:10px 0 4px">${esc(TN[t])}</h2><p class="dim" style="margin-top:0">${g.why}</p>
+  <nav class="toc" aria-label="On this page"><a href="#g2k">1. Must know</a> · <a href="#g2e">2. Example questions</a> · <a href="#g2q">3. Mini quiz</a></nav>
+  <h3 id="g2k">1. Must know</h3>${g.know}
+  <button class="btn ghost sm" id="g2cs">Full tables for this topic in the cheat sheet →</button>
+  <h3 id="g2e">2. Example questions</h3><p class="dim">Try each one on paper first, then open the solution.</p>
+  ${g.ex.map((e,j)=>`<details class="ex"><summary><b>Example ${j+1}.</b> ${e.q}</summary><div class="sol">${e.a}</div></details>`).join('')}
+  <h3 id="g2q">3. Mini quiz</h3><p class="dim">6 past-exam questions, ones you missed or haven't seen first. Answers count toward your mastery.</p>
+  <div id="g2quiz">${ids.map((id,k)=>{const q=BY[id];return `<div class="step" data-k="${k}"><div class="tags"><span class="tag">${esc(q.src)}</span></div><p class="stem">${k+1}. ${q.q}</p><div class="opts">${optOrder(q).map((oi,pos)=>`<button class="opt" data-q="${k}" data-o="${oi}" aria-label="Option ${'ABCDEFGH'[pos]}"><span class="bub">${'ABCDEFGH'[pos]}</span><span class="ot">${q.o[oi].x}</span></button>`).join('')}</div><div class="fb"></div></div>`}).join('')||'<p class="dim">No questions for this topic.</p>'}</div>
+  <p class="verdict" id="g2score" aria-live="polite"></p>
+  <div class="nav"><span class="row">${i?`<button class="btn ghost" id="g2prev">← ${esc(TN[GUIDE[i-1].t])}</button>`:''}<button class="btn ghost" id="g2new">New quiz</button></span>
+  <button class="btn" id="g2done">${g2s(t).done?'Done ✓ · next':'Mark done · next'} →</button></div></section>`;
+  bindBack();const $=x=>document.getElementById(x);
+  $('g2plan').onclick=g2;$('g2new').onclick=()=>{g2t(i);$('g2q').scrollIntoView()};
+  if($('g2prev'))$('g2prev').onclick=()=>g2t(i-1);
+  $('g2done').onclick=()=>{g2s(t).done=1;save();i+1<GUIDE.length?g2t(i+1):g2()};
+  $('g2cs').onclick=()=>{cheat();const b=$('back');b.textContent='← Back to '+TN[t];b.onclick=()=>g2t(i);const s=$(g.cs);if(s)s.scrollIntoView()};
+  app.querySelectorAll('.toc a').forEach(a=>a.onclick=e=>{e.preventDefault();$(a.getAttribute('href').slice(1)).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+  app.querySelectorAll('#g2quiz .opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.q,oi=+b.dataset.o,id=ids[k],q=BY[id];if(ans[k]!==undefined)return;
+    ans[k]=oi;const ok=oi===q.ans;record(id,ok);header();
+    const box=app.querySelector(`.step[data-k="${k}"]`);
+    box.querySelectorAll('.opt').forEach(x=>{const o=+x.dataset.o;x.disabled=true;
+      if(o===q.ans||o===oi){x.classList.add(o===q.ans?'ok':'bad');x.insertAdjacentHTML('beforeend',`<div class="why">${o===q.ans?'✓ ':'✗ '}${q.o[o].w||(o===q.ans?'This is the correct answer.':'')}</div>`)}});
+    box.querySelector('.fb').innerHTML=`<p class="verdict ${ok?'ok':'bad'}">${ok?'Correct.':'Not quite.'}</p>${q.note?`<div class="note"><b>Takeaway:</b> ${q.note}</div>`:''}`;
+    const n=Object.keys(ans).length,r=Object.entries(ans).filter(([k,o])=>o===BY[ids[k]].ans).length,sc=$('g2score');
+    if(n<ids.length){sc.className='verdict';sc.textContent=`${n} of ${ids.length} answered · ${r} correct`}
+    else{const s=g2s(t);if(s.best===undefined||r>s.best)s.best=r;save();
+      sc.className='verdict '+(r>=5?'ok':'bad');sc.textContent=`Score: ${r} / ${ids.length}. `+(r>=5?'Solid. Mark it done and move on.':r>=3?'Close. Reread the must-knows and the takeaways above, then try a new quiz.':'Go back over the must-knows and examples, then take a new quiz.')}});
+}
+
 /* ---------- home ---------- */
 let SEL=new Set(TOPICS.map(t=>t[0])),COUNT=20;
 function home(){header();window.__q=0;
@@ -195,6 +245,7 @@ function home(){header();window.__q=0;
   <section class="card">
     <h2>Study tools</h2>
     <div class="tools">
+      <button class="mode hl" id="tG2"><b>Cheat sheet 2.0</b><span>9-hour plan: must-knows, worked examples and a mini quiz for each topic.</span></button>
       <button class="mode" id="tDay"><b>Exam-day mode</b><span>60 questions, 2 hours, no feedback until the end, then a predicted grade per topic.</span></button>
       <button class="mode" id="tWeak" ${weak.length?'':'disabled'}><b>Weak-spot drill</b><span>${weak.length?`Your ${weak.length} most-missed questions, worst first.`:'Unlocks once you have missed something.'}</span></button>
       <button class="mode" id="tCheat"><b>Cheat sheet</b><span>Every definition from the Review slides, plus closures, counts and parsing rules.</span></button>
@@ -254,7 +305,7 @@ function home(){header();window.__q=0;
   const $=i=>document.getElementById(i);
   $('tDay').onclick=()=>start('exam',mock(Date.now()%100000+500,60),'Exam day',{secs:7200,examDay:true});
   $('tWeak').onclick=()=>start('practice',weak,'Weak-spot drill');
-  $('tCheat').onclick=cheat;$('tWork').onclick=workedList;$('tSync').onclick=sync;
+  $('tCheat').onclick=cheat;$('tG2').onclick=g2;$('tWork').onclick=workedList;$('tSync').onclick=sync;
   $('mPractice').onclick=()=>start('practice',pickN(shuffle(sel())).map(q=>q.id),'Practice');
   $('mExam').onclick=()=>{const ids=pickN(shuffle(sel())).map(q=>q.id);start('exam',ids,'Timed exam',{secs:ids.length*90})};
   $('mMaster').onclick=()=>start('master',shuffle(sel().filter(q=>!mastered(q.id))).map(q=>q.id),'Mastery drill');
